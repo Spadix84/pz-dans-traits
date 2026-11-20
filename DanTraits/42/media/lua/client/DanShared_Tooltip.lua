@@ -43,20 +43,58 @@ function T.lines(player, item)
     return #all > 0 and all or nil
 end
 
+-- The tooltip's player, without a closure a frame.
 local function tooltipPlayer(self)
-    local p
-    pcall(function() p = self.tooltip:getCharacter() end)
-    return p or getSpecificPlayer(0)
+    local tip = self.tooltip
+    if tip then
+        local ok, p = pcall(tip.getCharacter, tip)
+        if ok and p then return p end
+    end
+    return getSpecificPlayer(0)
 end
 
-local function drawLines(self, lines)
-    local font = UIFont.Small
+-- Render is every frame and a source may walk the inventory, run a forecast or
+-- build a dozen translated lines, so the lines (and the strip's width) are
+-- worked out at most STRIP_MS apart for the item a tooltip shows, kept on the
+-- tooltip itself (split screen has one each). A different item or player asks
+-- again at once. Without the game's clock (the tests) nothing is kept.
+local STRIP_MS = 250
+
+local function measure(lines)
     local tm = getTextManager()
-    local width = self.width
+    local width = 0
     for _, line in ipairs(lines) do
-        width = math.max(width, tm:MeasureStringX(font, line[1]) + PAD_X * 2)
+        width = math.max(width, tm:MeasureStringX(UIFont.Small, line[1]) + PAD_X * 2)
     end
-    local lineH = tm:getFontHeight(font)
+    return width
+end
+
+-- the lines for this tooltip's item and how wide they are, or nil
+function T.stripFor(self, player)
+    local now = getTimestampMs and getTimestampMs() or nil
+    local kept = self.danStrip
+    if kept and now and kept.item == self.item and kept.player == player and now >= kept.at and now - kept.at < STRIP_MS then
+        return kept.lines, kept.width
+    end
+    local ok, lines = pcall(T.lines, player, self.item)
+    if not ok then lines = nil end
+    local width = 0
+    if lines then
+        local okW, w = pcall(measure, lines)
+        if okW then width = w else lines = nil end
+    end
+    if now then
+        kept = kept or {}
+        kept.item, kept.player, kept.at, kept.lines, kept.width = self.item, player, now, lines, width
+        self.danStrip = kept
+    end
+    return lines, width
+end
+
+local function drawLines(self, lines, stripW)
+    local font = UIFont.Small
+    local width = math.max(self.width, stripW)
+    local lineH = getTextManager():getFontHeight(font)
     local top = self.height
     local extra = lineH * #lines + PAD_Y * 2
     self:drawRect(0, top, width, extra, self.backgroundColor.a, self.backgroundColor.r, self.backgroundColor.g, self.backgroundColor.b)
@@ -74,7 +112,8 @@ if not ISToolTipInv.danSharedTooltipWrapped then
     function ISToolTipInv:render()
         vanillaRender(self)
         if not self.item or (ISContextMenu.instance and ISContextMenu.instance.visibleCheck) then return end
-        local ok, lines = pcall(T.lines, tooltipPlayer(self), self.item)
-        if ok and lines then pcall(drawLines, self, lines) end
+        -- through the table, so whichever copy of this file loaded last answers
+        local lines, width = DanShared_Tooltip.stripFor(self, tooltipPlayer(self))
+        if lines then pcall(drawLines, self, lines, width) end
     end
 end

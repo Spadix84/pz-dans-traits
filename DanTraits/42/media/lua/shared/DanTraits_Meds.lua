@@ -120,7 +120,8 @@ DanTraits_Drugs = {
         halfH = 24, onAt = 0.5, overAt = 3, buildDays = 3, fadeDays = 3,   -- once a day, like metformin
         -- propranolol: the body's alarm is blunted and the hands are steadier, for anyone
         -- (the stamina cost is Heart Condition's hook, which already counts for anyone)
-        taking = { panicRise = 0.8, steady = 0.15 },
+        -- steady 0.5: a rough stitch or bad splint x0.5, the reload x1.25 (MedsOff's MO_RELOAD)
+        taking = { panicRise = 0.75, steady = 0.5 },
         needs = { "heart" },   -- no off block: who it is a prescription for (the combinations, the pill load)
         class = { pressure = 1, betablock = 1 },
         side = { regen = 0.8 }, sideH = 8,
@@ -182,7 +183,7 @@ DanTraits_Drugs = {
         -- (Anaemic's own rebuild already reads the iron the pill gave)
         halfH = 24, onAt = 0.5,
         needs = { "anemia" },
-        off = { bloodCells = 1.25 },
+        off = { bloodCells = 1.5 },
         side = { sick = 30 }, sideH = 4,
     },
     -- Multiple Sclerosis (DanTraits_MS.lua reads the effect)
@@ -652,6 +653,10 @@ end
 function DanTraits_MedInSystem(player, id)
     local drug = DanTraits_Drugs[id]
     if not drug then return false end
+    -- a regimen that is not this character's (an antidepressant without Depression) is in
+    -- for as long as its raw level says, the line its off block runs to; "any trace at all"
+    -- listed one pill for most of a week
+    if drug.rawOnAt and drug.state and drug.state(player) == nil then return DanTraits_MedInBody(player, id) end
     return inSystem(drug, (DanTraits_MedState(player, id)))
 end
 

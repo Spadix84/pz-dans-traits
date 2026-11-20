@@ -7,6 +7,27 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
 
 ### Changed
 
+- **Tooltip lines are worked out four times a second, not every frame** (review 2026-11-19;
+  `DanShared_Tooltip.lua`, both copies; open since the 2026-11-11 review). The strip under an
+  item's tooltip asked every source on every frame the tooltip was up: reading, sensory,
+  laundry, cooking, the new medicine notes (a dozen translated lines and two passes over
+  everything in the body for "would this clash"), item info, the new "Counts as" line (the
+  food classifier, ingredients and all), collection, rarity, placed. The lines and the
+  strip's width are now kept on the tooltip for 250 ms (`DanShared_Tooltip.stripFor`); another
+  item or another player's tooltip asks at once, and each tooltip keeps its own (split
+  screen). `DanShared_Tooltip.lines` is unchanged for callers. test_iteminfo counts the asks.
+  Not measured in game.
+- **The Armory window words its lines once** (`BaseUnloader_ArmoryUI.lua`): each row's state
+  text, its width and the cut label were worked out per row per frame (the cut is a loop of
+  text measurements for a long name), and the status line was built and cut every frame. They
+  are kept on the row and the window and redone when the list is refilled or the window's
+  width changes. The same fix the Unloader's own window had on 2026-11-11.
+- **The Armory window says what the base is short of first** (`BaseUnloader_ArmoryUI.lua`,
+  `statusText`): the list came after the counts and the drag hint, which together are wider
+  than the window opens, so it was cut off the end of the line. Found writing the guide.
+- **Medicines that clash: no empty table a minute** (`DanTraits_MedMix.lua`, `step`): a
+  character with nothing clashing had `d.medMix` made and thrown away every minute.
+
 - **Burnout retuned so it builds (2026-11-16).** A live character's tally showed why it never
   left At Ease: 71 kills on day two added 4.7, panic 0.6, and a shower and fresh clothes took
   it back to 0; the simulator's standard days had assumed half an hour of panic and three
@@ -59,6 +80,50 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
   last night went. Tested in `tests/test_home.lua` (section 13) and `tests/test_api.lua`.
 
 ### Fixed
+
+- **Review 2026-11-19: the work since the last review, read through** (medication for everyone,
+  the combinations, First Aid training, Nourishment, the boxes, the Armory, Dan's Security,
+  Dan's Storage, Dan's Weapons, the forecast tab). Findings and what is left in
+  `plans/review-2026-11-19.md`. Fixed, each with a test:
+  - **The insulin lines painted over the other tooltip lines.** `DanTraits_InsulinInfo.lua`
+    drew a strip of its own under the tooltip, in the same place as the shared one, so a Type 1
+    character who knows their doses saw the dose lines on top of a food's cooking and (new)
+    "Counts as" lines, and a meter's reading on top of its battery line. They are a source of
+    the shared strip now (`DanShared_Tooltip.add("insulin", 26, ...)`, still in the meter blue);
+    the file's own wrap of `ISToolTipInv.render` is gone. Laundry's lines had the same fix on
+    2026-10-16. test_diabetes.
+  - **Very drunk counted as a clash of medicines, for some characters.** At the top of the
+    Drunk moodle drink weighs 2 as a sedative, which is the first step of the sedation rule on
+    its own: Something Is Off, heavy limbs and hard to wake with no medicine taken. It only
+    happened to a character who had ever swallowed a pill (the minute returned early without
+    `d.meds`). A stack now holds only with a medicine among what adds up
+    (`DanTraits_MedMix.lua`, `stagesOf`). Drunk and a sedative is the first stage as before,
+    very drunk and one the second. test_medmix.
+  - **One antidepressant was "in your body" for most of a week** in the Medication window for
+    a character without Depression: `DanTraits_MedInSystem` counted any trace of the raw level,
+    while everything the pill does stops when the level falls under a half (a day). It asks
+    `DanTraits_MedInBody` for a regimen that is not the character's. test_medsoff.
+  - **Nourishment switched off and on again** started from weeks of "nothing eaten": the days
+    it was off had no record and counted as empty. The switch now drops the record
+    (`nuStart`, `nuDays`), so it starts again from the baseline. test_nourishment.
+  - **Dan's Security: a siren that could ring for ever.** The stop was sent to wherever the
+    station's square said it was at that moment; a station whose chunk had unloaded while it
+    rang has no square (or a recycled one), so the stop went nowhere and the client's siren
+    kept playing. The place is kept when the alarm starts (`Server.ringAt`) and the stop goes
+    there. Also: cameras that have unloaded are dropped from the list while no station is
+    armed (they were kept until one was), and asking a computer whether it is armed no longer
+    gives every loaded Desktop Computer an empty mod data table (`hasModData` first).
+    test_security.
+  - **Base Unloader, the Armory: two things for one place traded places until the step
+    limit.** A loadout edited to hold two hats (or two things for one hotbar slot): the one
+    fetched goes on, knocks the other off, the next step puts that one back, and so on for 400
+    steps. An entry that was put right once in a run and is out of place again is set aside and
+    told at the end (`again()` in `BaseUnloader_Kit.lua`). test_armory, which trades hats to
+    its cap without the fix.
+  - **The Armory window kept the character it was first opened for** after a death and a new
+    character in the same session, and planned against the dead one. Opening it, and a run's
+    change, now give it the player as they are. Not covered by a test (the window is not
+    loaded offline beyond its file).
 
 - **Item tooltips logged errors for things that are not items** (`DanShared_Tooltip.lua`, both
   copies; `DanTraits_InsulinInfo.lua`; 2026-11-16). Another mod can show the item tooltip for
@@ -306,6 +371,28 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
     the combinations you know in full.
   - The old hint lines (`MedHintAny`, `MedHintOff_*`) are gone. `tests/test_medinfo.lua`
     checks the tiers, every text key, and that no tooltip line is over 100 characters.
+- **The Pharmacist's Handbook is a reference (2026-11-19).** The kind of tome a pharmacist
+  keeps behind the counter: nobody reads it through, they look a medicine up. First Aid is
+  now what a character remembers about medicine, and the handbook is looking it up.
+  - **At hand** (`DanTraits_HandbookAtHand` in `DanTraits_FirstAid.lua`), a character who can
+    read sees every line under a medicine's tooltip and every combination it must not be
+    mixed with, whatever their First Aid (`DanTraits_MedInfo.lua` reads it as First Aid 10;
+    `DanTraits_MedMixKnows` answers 2 for every rule), the Medication window lists every
+    combination, and a combination that is running is named.
+  - **At hand means** in the main inventory, not in a bag, or within one square of the
+    character: on the floor or in a container there (a shelf, a desk, a bag put down). The
+    search is kept for half a second.
+  - **It weighs 5** (was 0.8). A bag would take most of that off, which is why a handbook in
+    a bag you are wearing does not count: carry it in your arms or leave it at home.
+  - **Looking it up teaches nothing.** `DanTraits_MedMixRemembers` is what is in the
+    character's head; a sitting of study still moves one combination there for good, and a
+    combination lived through is still news (and experience) with the handbook beside you.
+  - **Rare, not common:** 0.5 on a doctor's desk, 0.25 on a medical office counter, 0.2 on
+    the medical shelves of bookshops and libraries, 0.1 in clinic and medical storage drug
+    cabinets, 0.02 on a pharmacy's medical shelves (there are dozens of those). It was 1 to 2
+    as a study book. First Aid is the ordinary way to know medicine; the handbook is a find.
+  - An Illiterate character gets nothing from it. Cases in `tests/test_firstaid.lua` and
+    `tests/test_medinfo.lua`.
 - **Training First Aid (2026-11-19).** What a character knows about medicine goes by First
   Aid, and the game gives few ways to raise it short of being hurt. Two more, each at a cost
   (`DanTraits_FirstAid.lua`, `ISVitalityPracticeAction`, `ISVitalityStudyAction`,
@@ -335,18 +422,18 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
   and hunger pipelines, Sleep's wake chance, Age's stiffness clock, Wound Care, Infection,
   Blood, Anger, the reload speed, weight) and Illness gained two hooks for it, `illnessCatch`
   (every chance to catch one and its peak, with the illness id) and `illnessPace`.
-  - For anyone: **beta blockers** panic builds x0.8 and the hands are steadier (a rough stitch
-    or bad splint x0.85, reload x1.075); **diazepam** light wakes you x0.6 and stiffness fades
+  - For anyone: **beta blockers** panic builds x0.75 and the hands are steadier (a rough stitch
+    or bad splint x0.5, reload x1.25); **diazepam** light wakes you x0.6 and stiffness fades
     x1.5; **prednisone** stiffness fades x1.5 and tiredness builds x0.9; **amantadine** the flu
     is caught x0.3 and runs x1.5; **antihistamines, motion sickness tablets, promethazine,
     night-time cold liquid** are harder to wake from (x0.7, x0.7, x0.5, x0.6); **daytime cold
     capsules** tiredness and hunger build x0.9, lighter sleep x1.3.
   - Without the condition: **prednisone** over three days, illness catches x1.4, deep wounds
     close x0.8, infection grows x1.25, lighter sleep; **levothyroxine** over five days,
-    tiredness x0.85 and 0.1 kg a day off (to 65 kg), but hunger x1.25, stress, shaky hands,
+    tiredness x0.85 and body weight falls 0.1 kg a day (to 65 kg), but hunger x1.25, stress, shaky hands,
     sleep x1.4 lighter and the heart strained (as an overdose strains it); **metformin** hunger
-    x0.92 and 30 g a day off; **anticonvulsants** stress eases and anger cools x1.3, drowsy and
-    clumsy; **amantadine** tiredness x0.92, lighter sleep; **iron** red cells rebuild x1.25;
+    x0.92 and body weight falls 0.03 kg a day (about 1 kg a month); **anticonvulsants** stress eases and anger cools x1.3, drowsy and
+    clumsy; **amantadine** tiredness x0.92, lighter sleep; **iron** red cells rebuild x1.5;
     **antidepressants** no lift in mood any more (the game's own effect is put back the way
     it was after the pill, as the beta blocker's is), lighter sleep and less appetite;
     **sumatriptan** tired, stamina x0.9; **nitroglycerin** a faint chance and tiredness (the
@@ -373,6 +460,19 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
     one for a character without Depression (`rawHalfH`); Depression's own regimen is unchanged.
   - `tests/test_medsoff.lua`, and new cases in `test_diabetes`, `test_smoker` and
     `test_client`. Not yet run in game.
+- **The Washboard has its own model (2026-11-19).** It borrowed vanilla's wooden cutting board.
+  Now it is a washboard: two uprights whose lower ends are its feet, three rails, a crimped
+  zinc sheet of eleven flat-topped ridges (real folds, seen from both sides) and a header
+  board printed "KNOX MFG. CO. / HOMEMAKER / No. 93 FAMILY SIZE" (made up). 228 triangles and
+  a 256 px texture, built by `art/washboard` (`make_texture.py`, `build_washboard.py` in
+  Blender, `install.py`) and written straight to `.X`, mirrored as the Pill Caddy's is so the
+  print reads right in game. A ground model only, as the cutting board was (the item is
+  carried, never held): `DanTraits_WashboardGround` in `scripts/DanTraits_models.txt`, built
+  the way it lies (+Y up, its back on the floor, no world attachment). Sized against the
+  cutting board (0.42 long against 0.36, read from the FBX as Blender reads it; how the game
+  scales an FBX against an `.X` was not settled from the jar), so if it is too big or small
+  in game the model's `scale` is the one number to change. New case in `test_laundry`. Not
+  yet seen in game.
 - **The Pill Caddy has its own model (2026-11-19).** It borrowed the pill bottle's. Now it is a
   seven-day organiser (a frosted tray, seven coloured lids lettered S M T W T F S in the icon's
   colours, a hinge ridge, thumb tabs) with a steel clip down its back, 248 triangles and a

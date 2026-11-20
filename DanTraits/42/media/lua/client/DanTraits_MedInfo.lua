@@ -18,6 +18,9 @@
 -- A rule the character knows another way (been through it, the handbook,
 -- their own two prescriptions) shows whatever their First Aid, and when
 -- taking this now would set a known rule off there is one more line in red.
+-- That is what the character remembers. With the Pharmacist's Handbook at
+-- hand (DanTraits_HandbookAtHand: on them and not in a bag, or within a
+-- square) they look it up: every line shows, whatever their First Aid.
 -- The lines about `taking`, `off` and a habit need sandbox MedOffLabel, the
 -- mixing lines sandbox MedMix.
 --
@@ -39,6 +42,7 @@ local MI = {
     RISK_FA = 2,
     ANY_FA  = 4,
     OFF_FA  = 6,
+    BOOK_FA = 10,     -- the handbook at hand reads as this
     COLOUR = {
         plain = { 0.82, 0.82, 0.82 },
         risk  = { 0.9, 0.72, 0.45 },
@@ -128,6 +132,7 @@ local function drugLines(player, id, live)
     local info = MI.DRUGS[id]
     if not info then return nil end
     local level = firstAid(player)
+    if DanTraits_HandbookAtHand and DanTraits_HandbookAtHand(player) then level = MI.BOOK_FA end
     local mine = needs(player, id)
     local out = {}
     if mine or general(id) or level >= MI.RISK_FA then add(out, getText("Tooltip_DanTraits_MedWorks_" .. id), "plain") end

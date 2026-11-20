@@ -4,20 +4,22 @@ A Project Zomboid (Build 42) mod (internal id `DanTraits`, kept for save compati
 
 ## The mods
 
-This repository holds the Vitality Project and six smaller mods from the same project, each doing one job and each working on its own. With the Vitality Project loaded they add pages to its Guide tab.
+This repository holds the Vitality Project and eleven smaller mods from the same project, each doing one job and each working on its own. With the Vitality Project loaded they add pages to its Guide tab.
 
 | Mod | What it does | Where |
 |---|---|---|
 | **Vitality Project** | Traits as conditions to live with, Age, Vitality, burnout, blood, illness, medication, fitness, cooking, laundry, reading, a Guide tab | [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3811016852), `DanTraits/`, [API for modders](DanTraits/API.md) |
 | **Map Legend** | A symbol and colour key on the world map; click a row to draw with it | [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3831306437), [`MapLegend/`](MapLegend/), [API](MapLegend/API.md) |
-| **Dan's Vanilla Fixes** | Cold packs and coolers that work, item info in tooltips, rarity colours, a collection checklist, full cigarette packs | [`DansVanillaFixes/`](DansVanillaFixes/), not yet on the Workshop |
-| **Base Unloader** | Puts a loot run away for you: rules, zones, a base inventory | [`BaseUnloader/`](BaseUnloader/), not yet on the Workshop |
+| **Dan's Vanilla Fixes** | Cold packs and coolers that work, item info in tooltips, rarity colours, a collection checklist, a box for everything you stockpile, placed items that stay put, full cigarette packs | [`DansVanillaFixes/`](DansVanillaFixes/), not yet on the Workshop |
+| **Base Unloader** | Puts a loot run away for you: rules, zones, a base inventory; and the Armory, which kits you up from the base to a saved loadout | [`BaseUnloader/`](BaseUnloader/), not yet on the Workshop |
 | **Vitality Cartridges** | Five games for the SpiffBoy handheld console, each reaching the character | [`VitalityCartridges/`](VitalityCartridges/), needs SpiffBoy, not yet on the Workshop |
 | **Vitality Challenges** | Pile-Up, Nomad and The Last Broadcast in the Challenges menu | [`VitalityChallenges/`](VitalityChallenges/), not yet on the Workshop |
 | **Vitality Appliances** | A countertop Slow Cooker with nine Kentucky recipes (its meals count as home cooking here) and a Brick Smoker built outdoors for smoked and smoke-dried meat and fish | [`VitalityAppliances/`](VitalityAppliances/), [API](VitalityAppliances/API.md), not yet on the Workshop under this name |
 | **Dan's Storage** | Shelves made for one thing, each showing how full it is: a water jug rack, a gas can shelf and a propane shelf | [`DansStorage/`](DansStorage/), in development |
 | **Historical Weather** | Knox County's real weather, day by day, from 9 July 1993 to 9 July 1995 (NOAA's Barbourville, KY record) | [`HistoricalWeather/`](HistoricalWeather/), in development |
 | **Dan's Weapons** | Improvised weapons with their own models, made from household things with no skill and little more than duct tape: Hockey Stick Cleaver, Bread Knife Glaive, Cutlery Mace, Lock in a Sock, Sock Flail | [`DansWeapons/`](DansWeapons/), Workshop page ready in `workshop/weapons/`, not yet uploaded |
+| **Dan's Climate Control** | Buildings that hold heat: heating and air conditioning with a thermostat while the grid is up, then fires, a space heater, a window air conditioner, and a furnace and central air you can install yourself | [`DansClimate/`](DansClimate/), needs ZombieBuddy (it has a Java part), in development |
+| **Dan's Security** | A 1993 security system for a base: wall cameras, a computer that watches them, and an alarm when something moves | [`DansSecurity/`](DansSecurity/), in development |
 
 Other mods can build on the Vitality Project, Map Legend and Vitality Appliances: each ships an `API.md` and a `*_API.lua` loaded with `pcall(require, ...)` (the appliances have one each, `SlowCooker_API.lua` and `Smoker_API.lua`), so a mod runs with or without them.
 
@@ -892,8 +894,8 @@ One list of drugs that every trait reads (`DanTraits_Meds.lua`).
 - **Starting Medication** (sandbox option, on): a character who starts with a condition starts on its drug, built up, with the medication. Off, they find their own.
 - **Diazepam** (new item): the panic drop vanilla beta blockers used to give, for about an hour and a half.
 - **Medication affects everyone** (sandbox option, on): a medicine does what the drug really does to whoever takes it. Off, a medicine only does what it is for.
-  - *For anyone it is in:* beta blockers, panic builds a fifth slower and the hands are steadier (fine first aid, the reload); diazepam, harder to wake and stiffness fades half as fast again; prednisone, stiffness fades half as fast again and tiredness builds a tenth slower; amantadine, the flu is caught less than a third as often and passes half as fast again; antihistamines, motion sickness tablets, promethazine and night-time cold liquid, harder to wake; daytime cold capsules, a tenth less tired and hungry but lighter sleep.
-  - *Without the condition:* prednisone, over three days illness catches 40% easier, deep wounds close a fifth slower, infection grows a quarter faster, lighter sleep; levothyroxine, over five days less tired and 0.1 kg a day off, but a quarter hungrier, on edge, shaky, sleepless and the heart strained; metformin, a little less appetite and 30 g a day off; anticonvulsants, calmer and slower to anger but drowsy and clumsy; amantadine, a little less tired, lighter sleep; iron, lost blood rebuilt a quarter faster; antidepressants, no lift in mood (the game's own is taken away: they do nothing for a mood that is not depression), lighter sleep and less appetite; sumatriptan, tired and stamina slow; nitroglycerin, light-headed with a chance of fainting; colchicine, nausea and thirst; an inhaler, shaky and jittery.
+  - *For anyone it is in:* beta blockers, panic builds a quarter slower and the hands are steadier (a rough stitch or a badly set splint is half as likely, reloading is a quarter faster); diazepam, harder to wake and stiffness fades half as fast again; prednisone, stiffness fades half as fast again and tiredness builds a tenth slower; amantadine, the flu is caught less than a third as often and passes half as fast again; antihistamines, motion sickness tablets, promethazine and night-time cold liquid, harder to wake; daytime cold capsules, a tenth less tired and hungry but lighter sleep.
+  - *Without the condition:* prednisone, over three days illness catches 40% easier, deep wounds close a fifth slower, infection grows a quarter faster, lighter sleep; levothyroxine, over five days less tired and losing weight (about 3 kg a month), but a quarter hungrier, on edge, shaky, sleepless and the heart strained; metformin, a little less appetite and slowly losing weight (about 1 kg a month); anticonvulsants, calmer and slower to anger but drowsy and clumsy; amantadine, a little less tired, lighter sleep; iron, lost blood rebuilt half as fast again; antidepressants, no lift in mood (the game's own is taken away: they do nothing for a mood that is not depression), lighter sleep and less appetite; sumatriptan, tired and stamina slow; nitroglycerin, light-headed with a chance of fainting; colchicine, nausea and thirst; an inhaler, shaky and jittery.
   - *A diazepam habit:* five days in a row, then a day and a half without, and three days of withdrawal follow (on edge, sleepless, quick to panic). A dose ends it and keeps the habit.
   - *Insulin without diabetes:* anyone can inject (the menu warns). One dose is hardly felt, two are a real low, three or more the worst of it: shaking hands, blackouts, health down to the same floor a diabetic's low stops at. Sugar brings it back. Metformin can be taken by anyone too.
   - *Nicotine gum without the habit:* a light head, a sour stomach, and the meter that makes a Smoker fills. An ex-smoker's gum is as safe as before.
@@ -909,7 +911,7 @@ One list of drugs that every trait reads (`DanTraits_Meds.lua`).
   - *Iron and levothyroxine* within four hours of each other: only a quarter of the levothyroxine gets in.
   - *The pill load:* more than three medicines in you at once that are not your own prescriptions. Over days: a sick stomach, tired, stamina slow. Two days to clear.
   - *Your own prescriptions:* in the adding-up rules a drug you need counts half, and the pairs do not run when both drugs are prescribed for conditions you have (Heart Condition's beta blocker and nitroglycerin; Depression's antidepressant and Migraines' sumatriptan; Asthma's inhaler and Heart Condition's beta blocker). A drink on top still counts.
-  - *Hidden until known:* the Something Is Off moodle does not say what. First Aid 3 names a combination once it is running, First Aid 6 warns that a medicine should not be mixed, First Aid 8 says with what. A combination you have been through you know for good (and it is worth a little First Aid experience); the Pharmacist's Handbook teaches them one a sitting.
+  - *Hidden until known:* the Something Is Off moodle does not say what. First Aid 3 names a combination once it is running, First Aid 6 warns that a medicine should not be mixed, First Aid 8 says with what. A combination you have been through you know for good (and it is worth a little First Aid experience); the Pharmacist's Handbook teaches them one a sitting, and shows them all while it is at hand.
 - **What a medicine's tooltip says.** The bottle shows the label only: what it is, what it treats, the dose, how many. Under it, a short line each:
   - *always:* how it works, when it is your own prescription or a medicine anyone uses (painkillers, sleeping tablets, cold and stomach remedies, diazepam, caffeine pills);
   - *First Aid 2:* how it works for everyone else, side effects, what too many does;
@@ -917,10 +919,15 @@ One list of drugs that every trait reads (`DanTraits_Meds.lua`).
   - *First Aid 6:* what it does without the condition, and that it should not be mixed;
   - *First Aid 8:* what it must not be mixed with;
   - *in red:* "Clashes with something already in you", when taking it now would set off a combination you know.
+  - *with the Pharmacist's Handbook at hand:* all of it, at any First Aid.
   - The Medication window also lists what is in your body, your notes on every medicine you carry, and the combinations you know.
 - **Training First Aid** (sandbox option First Aid Practice, on).
   - *Practice on a corpse:* right-click a human or zombie body (not a skeleton), First Aid Practice. Practise Stitching needs a needle and thread (a length is used) or a suture needle (used up); Dissect needs a scalpel or a sharp knife (it may dull) and teaches two and a half times as much. Each once per body. A body over a day old teaches half and turns the stomach; over three days, a quarter. It lowers your mood, half as much again for each practice already done that day, and leaves blood on you. With Fear of Blood: panic, and you may faint.
-  - *The Pharmacist's Handbook* (pharmacy and medical office shelves, the medical section of bookshops and libraries): right-click, Study (First Aid). A sitting teaches First Aid and the next combination of medicines that must not be mixed. Three sittings a day; it is boring and tiring. An Illiterate character cannot.
+  - *The Pharmacist's Handbook:* right-click, Study (First Aid). A sitting teaches First Aid and the next combination of medicines that must not be mixed. Three sittings a day; it is boring and tiring. An Illiterate character cannot.
+- **The Pharmacist's Handbook** (new item, weight 5, rare: a doctor's desk is the likeliest place, then a medical office counter, the medical shelves of bookshops and libraries, clinics and pharmacies). The tome a pharmacist looks medicines up in.
+  - *At hand,* any character who can read sees everything about a medicine on its tooltip and everything it must not be mixed with, whatever their First Aid, and can name a combination that is running.
+  - *At hand means* in your main inventory, not in a bag (a bag would take the weight off), or within a step of you: on the floor, on a shelf, in a desk, in a bag you have put down.
+  - *First Aid is what you remember; the handbook is looking it up.* Looking a thing up does not teach it. Studying does, a combination a sitting.
 - **Baclofen as a muscle relaxant** (for anyone; cyclobenzaprine was folded into it, and an old bottle of it still works as baclofen): one tablet works for about 12 hours: stiffness fades twice as fast, a pulled muscle's pain and stiffness halve (it heals no sooner), a Bad Back's pain and stiffness halve (a third off thrown out). Mild drowsiness, far drowsier with a drink. Without MS, training on it gives 15% less experience and a pull is half as likely again; with MS it is the daily pill and training is as usual. Too many at once: limp and barely awake.
 - **Adrenaline auto-injector** (new item, rare: likeliest in an ambulance or a doctor's bag, now and then in a bathroom cabinet or a handbag; one shot): for an emergency, anyone. For two hours no tiredness at all, full stamina that comes back half as fast again, but stress, shaking hands (a swing can drop the weapon) and, with a Heart Condition, strain three times as fast. Then the crash: the tiredness it held off comes back over half an hour with a quarter on top (and a little more), then six hours of comedown (stamina back at half speed, low mood, a headache, the shakes for the first hour); asleep it passes four times as fast. A 1 in 4 chance of a heart attack, sometime in the first 40 minutes, and each shot within a day adds another 1 in 4 (the fourth is certain). A shot during the crash only puts it off and makes the next one worse. Beta blockers blunt it: half the lift, half the risk. Moodle: Adrenaline.
 - **Pill Caddy** (new item, uncommon): a belt-worn weekly organiser that holds medication only. Capacity 1 (Organized makes it 2). Found in medicine cabinets, bedside drawers, handbags, on pharmacy shelves and on the odd zombie, and a found one often has a bottle or two in it. A new character with a medical trait has a 1% chance to start with one.
@@ -1054,7 +1061,10 @@ DanTraits/tools/         make_icons.py (draws the moodle, item and age trait ico
 tests/                   offline tests (fengari) and the checks run_tests.py runs first: lint_kahlua.py,
                          check_api.py (Java method names against the jar), check_wraps.py (every wrapped
                          vanilla method exists), check_drivers.py (the clock-order comment in DanTraits.lua
-                         matches the registrations); python tests/run_tests.py
+                         matches the registrations), check_machines.py (every declared state machine has
+                         its row in docs/state-machines.md); python tests/run_tests.py
+docs/                    architecture.md (how the Vitality Project fits together), state-machines.md,
+                         age.md, dynamic-traits.md
 DansVanillaFixes/        Dan's Vanilla Fixes, a separate mod (python deploy.py --mod DansVanillaFixes)
 BaseUnloader/            Base Unloader, a separate mod (python deploy.py --mod BaseUnloader)
 MapLegend/               Map Legend, a separate mod (--mod MapLegend); MapLegend/API.md for other mods
@@ -1062,11 +1072,20 @@ VitalityCartridges/      cartridges for the SpiffBoy console mod (--mod Vitality
                          what the five games share; tools/ has their SDK tests)
 VitalityChallenges/      challenge scenarios (--mod VitalityChallenges; VitalityChallenges_Dev.lua is the
                          play-test scaffolding behind its TEST switch)
+VitalityAppliances/      the Slow Cooker and the Brick Smoker (--mod VitalityAppliances; API.md for other mods)
+DansClimate/             Dan's Climate Control (--mod DansClimate; java/ is its ZombieBuddy part, built by
+                         tools/build.py before a deploy)
+DansStorage/             Dan's Storage (--mod DansStorage; tools/build_pack.py packs its tiles)
+HistoricalWeather/       Historical Weather (--mod HistoricalWeather; tools/build_data.py rebuilds its record)
+DansWeapons/             Dan's Weapons (--mod DansWeapons; models and icons come from art/weapons/install.py)
+DansSecurity/            Dan's Security (--mod DansSecurity; tools/build_pack.py packs its tiles)
+art/                     the Blender and texture scripts behind the mods' own models and tiles
 workshop/                the Steam Workshop page: description.txt (the text), workshop.txt (what the game
                          uploads), preview.png, changelog.txt, the charts; steam_desc.py rebuilds workshop.txt
                          from description.txt and counts it as Steam does; maplegend/ is Map Legend's page
-deploy.py                copy a mod to ~/Zomboid/mods (--mod NAME; the old flags --patch, --unloader,
-                         --legend, --cartridges, --challenges still work; --pull adds and updates only;
+deploy.py                copy a mod to ~/Zomboid/mods (--mod NAME; each mod also has a short flag, --patch,
+                         --unloader, --legend, --cartridges, --challenges, --climate, --appliances,
+                         --storage, --weather, --weapons, --security; --pull adds and updates only;
                          --workshop builds the upload folder)
 ```
 
@@ -1081,7 +1100,7 @@ Mod data is one table per player (`getModData().DanTraits`) with a prefix per sy
 
 To publish: edit `workshop/description.txt`, run `python workshop/steam_desc.py` (it rewrites `workshop.txt` and fails past 8000 characters as Steam counts them, a line break being two), then `python deploy.py --workshop` builds `~/Zomboid/Workshop/DanTraits` (workshop.txt, preview.png and `Contents/mods/DanTraits` without the dev tools), then upload it from the game's main menu, Workshop. After the first upload the game writes the item's `id=` into that workshop.txt; the build keeps it, so later uploads update the same item.
 
-The game's Lua (Kahlua) allows 200 locals and 60 upvalues per function, the file's top level included, so new traits go in their own file (`require "DanTraits"` for the shared helpers). It also lacks `next`, `assert`, `xpcall`, `string.gmatch` and `string.rep`. The offline tests run on standard Lua and would not notice any of that, so `tests/lint_kahlua.py` (run first by `run_tests.py`) checks for it, and checks the translation files too: valid JSON, no duplicate keys, and no bare `%` (the game formats UI strings; write `%%` for a percent sign, `%1` for a placeholder). Calling a Java method an object doesn't have fails quietly inside `pcall` but dumps a stack trace to the log every time, and the tests' stand-ins can't notice, so `tests/check_api.py` (also run by `run_tests.py`) checks the method names called on body parts, body damage, players, stats, weapons, radio channels, vehicles, rooms and map symbols against the installed game's jar. Two more checks run with it: `tests/check_wraps.py` confirms every vanilla method the mods wrap (`DanTraits_Wrap`, `DanTraits_ScaleActionTime`) still exists in the installed game's Lua, which is what catches a game update renaming one; `tests/check_drivers.py` keeps the clock-order comment in `DanTraits.lua` honest against the `DanTraits_Every` registrations.
+The game's Lua (Kahlua) allows 200 locals and 60 upvalues per function, the file's top level included, so new traits go in their own file (`require "DanTraits"` for the shared helpers). It also lacks `next`, `assert`, `xpcall`, `string.gmatch` and `string.rep`. The offline tests run on standard Lua and would not notice any of that, so `tests/lint_kahlua.py` (run first by `run_tests.py`) checks for it, and checks the translation files too: valid JSON, no duplicate keys, and no bare `%` (the game formats UI strings; write `%%` for a percent sign, `%1` for a placeholder). Calling a Java method an object doesn't have fails quietly inside `pcall` but dumps a stack trace to the log every time, and the tests' stand-ins can't notice, so `tests/check_api.py` (also run by `run_tests.py`) checks the method names called on body parts, body damage, players, stats, weapons, radio channels, vehicles, rooms and map symbols against the installed game's jar. Two more checks run with it: `tests/check_wraps.py` confirms every vanilla method the mods wrap (`DanTraits_Wrap`, `DanTraits_ScaleActionTime`) still exists in the installed game's Lua, which is what catches a game update renaming one; `tests/check_drivers.py` keeps the clock-order comment in `DanTraits.lua` honest against the `DanTraits_Every` registrations. A fifth, `tests/check_machines.py`, fails when a state machine declared with `DanTraits_Machine` has no row in `docs/state-machines.md`, or the page lists one that is gone.
 
 ## Status and known issues
 

@@ -1,7 +1,8 @@
 -- Project Zomboid Vitality Project: Nourishment (2026-11-19).
 --
 -- Not a trait: every character has it (sandbox Nourishment; off: nothing is
--- counted and every reader is neutral). Vitality's diet score
+-- counted, every reader is neutral and the record is dropped, so switching it
+-- back on starts from the baseline). Vitality's diet score
 -- (DanTraits_Vitality.lua) asks how good each meal was, over two or three
 -- days: fresh beats tinned beats junk. This asks a different question over a
 -- week: what KINDS of food has the body had? A character living on fresh
@@ -183,7 +184,10 @@ end)
 
 local function updateNourishMinute(player, d)
     if not on() then
+        -- the record goes too: switched back on weeks later, the days it was off
+        -- would count as days of eating nothing. It starts again from the baseline.
         d.nuProduce, d.nuProtein, d.nuVariety, d.nuMoodle = nil, nil, nil, nil
+        d.nuStart, d.nuDays = nil, nil
         return
     end
     d = nuData(player)

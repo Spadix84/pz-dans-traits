@@ -194,6 +194,7 @@ DanTraits_GuideData.pages = {
             "- More than three medicines at once that are not your own prescriptions wear the body down over days.",
             "- The Medication button on the health panel shows what is in you, your notes on what you carry and the combinations you know.",
             "- First Aid can be trained: right-click a corpse to practise stitching (needle and thread) or dissect it (a scalpel), at a cost in mood; or study the Pharmacist's Handbook, three sittings a day.",
+            "- The Pharmacist's Handbook is rare (try doctors' desks) and very heavy. With it on you (not in a bag) or within a step of you, a medicine's tooltip says everything, whatever your First Aid. First Aid is what you remember; the handbook is looking it up.",
             "- Diazepam five days in a row is a habit: stopping means three rough days.",
             "- Antidepressants do nothing for the mood of someone who is not depressed.",
             "- The adrenaline auto-injector is for emergencies: two hours of no tiredness and full stamina, then a crash, and a real chance of a heart attack that grows with every shot in a day.",

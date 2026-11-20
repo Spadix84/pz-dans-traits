@@ -452,9 +452,13 @@ local ITEMS = {
         -- counter and in medical offices, the medical shelves of bookshops and
         -- libraries; rarer than the magazines
         name = "DanTraits.PharmacyHandbook",
+        -- 2026-11-19: rare, not common (the user's word; the big Spiffo's 0.001 was
+        -- tried the same day and was too rare to ever find). About a tenth to a
+        -- quarter of what the medical magazines get. Likeliest on a doctor's own
+        -- desk; a pharmacy has dozens of medical shelves, so each gets very little.
         procedural = {
-            MedicalOfficeDesk = 1, MedicalOfficeCounter = 1, StoreShelfMedical = 0.5,
-            BookstoreMedical = 2, LibraryMedical = 2, MedicalClinicDrugs = 0.5, MedicalStorageDrugs = 0.5,
+            MedicalOfficeDesk = 0.5, MedicalOfficeCounter = 0.25, BookstoreMedical = 0.2, LibraryMedical = 0.2,
+            MedicalClinicDrugs = 0.1, MedicalStorageDrugs = 0.1, StoreShelfMedical = 0.02,
         },
         suburbs = {},
         bags = {},

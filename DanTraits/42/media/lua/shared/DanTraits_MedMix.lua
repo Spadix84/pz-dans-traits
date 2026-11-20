@@ -28,7 +28,8 @@
 --                      stomach, tired, stamina slow (the liver)
 --
 -- A stack sums the weights of everything present in its class against the
--- rule's `at` steps. A drug the character needs counts half (classOwn; a body
+-- rule's `at` steps, and holds only with a medicine among them (drink alone,
+-- however much, is not a clash). A drug the character needs counts half (classOwn; a body
 -- used to it), levothyroxine by how far it has pushed a healthy body
 -- (classByOff). A pair runs when something from each side is in; where the
 -- rule is ownExempt it does not run for a character who needs both (prescribed
@@ -51,6 +52,9 @@
 -- and a character with both conditions an `owners` rule is about knows it
 -- from the start. Until the cause is known the moodle (MedClash) only says
 -- that something is wrong; First Aid 3 names it once it is running.
+-- That is memory (DanTraits_MedMixRemembers). With the Pharmacist's Handbook
+-- at hand (DanTraits_HandbookAtHand, DanTraits_FirstAid.lua) every rule reads
+-- 2 while it is there: looked up, not learned.
 --
 -- Sandbox MedMix off: nothing here runs.
 -- Mod data: medMix[rule] = { k, stage, peak, told }, medKnown[rule] = true,
@@ -221,9 +225,17 @@ local function stagesOf(list)
         local rule = MX.RULES[id]
         local stage = 0
         if rule.kind == "stack" then
-            local score = 0
-            for _, entry in ipairs(list) do score = score + weightOf(entry, rule.class) end
-            for i, at in ipairs(rule.at) do if score >= at then stage = i end end
+            -- a medicine has to be part of it: drink or a shot on their own are not a
+            -- clash (very drunk alone scores 2 as a sedative; that is the Drunk moodle's)
+            local score, med = 0, false
+            for _, entry in ipairs(list) do
+                local w = weightOf(entry, rule.class)
+                score = score + w
+                if w > 0 and entry.drug then med = true end
+            end
+            if med then
+                for i, at in ipairs(rule.at) do if score >= at then stage = i end end
+            end
         elseif rule.kind == "pair" or rule.kind == "quiet" then
             stage = pairHolds(rule, list) and 1 or 0
         elseif rule.kind == "load" then
@@ -248,8 +260,8 @@ local function ownsAll(player, owners)
     return true
 end
 
--- 0 nothing, 1 "should not be mixed", 2 the rule in full
-function DanTraits_MedMixKnows(player, id)
+-- what the character has in their head: 0 nothing, 1 "should not be mixed", 2 the rule in full
+local function remembers(player, id)
     local rule = MX.RULES[id]
     if not rule or not player then return 0 end
     local d = player:getModData().DanTraits
@@ -259,6 +271,16 @@ function DanTraits_MedMixKnows(player, id)
     if level >= MX.FULL_FA then return 2 end
     if level >= MX.HINT_FA then return 1 end
     return 0
+end
+DanTraits_MedMixRemembers = remembers
+
+-- ...and what they can say right now: that, or the handbook open beside them
+function DanTraits_MedMixKnows(player, id)
+    local known = remembers(player, id)
+    if known < 2 and MX.RULES[id] and player and DanTraits_HandbookAtHand and DanTraits_HandbookAtHand(player) then
+        return 2
+    end
+    return known
 end
 
 -- the character can put a name to a combination that is running
@@ -273,7 +295,7 @@ function DanTraits_MedMixLearn(player, id, quiet)
     local d = DanTraits_Data(player)
     d.medKnown = d.medKnown or {}
     if d.medKnown[id] then return false end
-    local news = DanTraits_MedMixKnows(player, id) < 2
+    local news = remembers(player, id) < 2   -- the handbook beside them is not knowing it
     d.medKnown[id] = true
     if news and not quiet then
         DanTraits_NotifyGood(player, "UI_DanTraits_MedMixLearned_" .. id)
@@ -406,9 +428,9 @@ end
 
 -- one rule, one minute: the strength moves, the stage's effects land, the notices go out
 local function step(player, d, id, rule, stage)
-    d.medMix = d.medMix or {}
-    local s = d.medMix[id]
+    local s = d.medMix and d.medMix[id]
     if stage <= 0 and not s then return end
+    d.medMix = d.medMix or {}
     s = s or { k = 0 }
     d.medMix[id] = s
     if rule.kind == "load" then

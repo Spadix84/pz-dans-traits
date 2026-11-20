@@ -1809,7 +1809,7 @@ module DanTraits {
         DisplayCategory = Literature,
         ItemType = base:normal,
         DisplayName = Pharmacist's Handbook,
-        Weight = 0.8,
+        Weight = 5.0,
         Icon = PharmacyHandbook,
         Tooltip = Tooltip_DanTraits_PharmacyHandbook,
         StaticModel = Book,
@@ -1902,7 +1902,7 @@ module DanTraits {
        soap, 10% with; sandbox LaundryBoard*) and takes half as long again.
        Laundry rooms, cleaning shelves, farmhouses; or made: carpentry (a
        plank, sheet metal, nails, a hammer) or carved (a plank, a knife,
-       Carving 2). The wooden cutting board stands in for its model. */
+       Carving 2). Its model is art/washboard's (scripts/DanTraits_models.txt). */
     item Washboard
     {
         DisplayCategory = Household,
@@ -1911,7 +1911,7 @@ module DanTraits {
         Weight = 1.0,
         Icon = Washboard,
         Tooltip = Tooltip_DanTraits_Washboard,
-        WorldStaticModel = CuttingBoard_Wood_Ground,
+        WorldStaticModel = DanTraits_WashboardGround,
         Tags = base:isfirefuel,
     }
 

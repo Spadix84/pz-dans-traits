@@ -1,20 +1,24 @@
 # How the Vitality Project works
 
-A map of the mod as it stands on 2026-11-04 (1.5.2 built, not yet uploaded): what the pieces are,
+A map of the mod as it stood on 2026-11-04 (1.5.2 built, not yet uploaded): what the pieces are,
 how a game minute flows through them, how the files talk to each other, and where everything lives.
 The companion assessment, what is solid and what is uneven, is `plans/review-2026-11-04.md`.
+Brought up to date on 2026-11-19 for what was added since (medication for everyone, the
+combinations, First Aid training, Nourishment, the newer sibling mods): the file, line, test and
+sandbox counts in the table are from that day; what is marked 11-04, and the per-area file counts
+further down, were not counted again.
 
 ## The shape in numbers
 
 | | |
 |---|---|
-| Lua in `DanTraits/42/media/lua` | 128 files, 37,800 lines: 91 shared, 24 client, 2 server, 9 timed actions, 2 server/Items |
-| Sibling mods in the repo | Base Unloader 4.5k, Vitality Cartridges 2.8k (+0.9k SDK tests), Vitality Challenges 2.4k, Dan's Vanilla Fixes 1.9k, Map Legend 1.3k |
-| Content | 93 traits (57 negative, 34 positive, 2 free), 45 items, 6 recipes, 73 sandbox options on 5 pages, ~2,000 EN strings (RU covers ~39%) |
-| Moodles | 48 Moodle Framework moodles: 9 fed by their owners, 39 fed from one reader file; Reading has its own |
-| Core seams in use | 86 clock registrations (66 minute, 5 ten-minute, 15 frame), ~95 named value hooks (214 subscriptions), 71 method wraps on ~55 targets, 16 player-ready steps, 7 stat-delta pipelines |
+| Lua in `DanTraits/42/media/lua` | 141 files, 41,900 lines: 98 shared, 28 client, 2 server, 11 timed actions, 2 server/Items |
+| Sibling mods in the repo | Base Unloader 6.6k (with the Armory), Dan's Vanilla Fixes 3.3k, Vitality Appliances 3.1k, Vitality Cartridges 2.8k (+0.9k SDK tests), Dan's Climate Control 2.7k of Lua and a Java part, Vitality Challenges 2.4k, Map Legend 1.5k, Historical Weather 1.5k (most of it the record), Dan's Security 1.2k, Dan's Storage 0.2k, Dan's Weapons 0.1k |
+| Content | 93 traits (57 negative, 34 positive, 2 free), 78 sandbox options on 5 pages; as of 11-04: 45 items, 6 recipes, ~2,000 EN strings (RU covers ~39%). Since then: a multivitamin, the Pharmacist's Handbook and 30 medicine boxes |
+| Moodles | 50 Moodle Framework moodles (MedClash and Nourishment added 11-19): 9 fed by their owners, 41 fed from one reader file; Reading has its own |
+| Core seams in use | 89 clock registrations, 109 wrap targets checked (22 more are other mods'); as of 11-04: ~95 named value hooks (214 subscriptions), 16 player-ready steps, 7 stat-delta pipelines. Since then the hooks `illnessCatch`, `illnessPace`, `medDose`, `inhalerRelief`, `diaLowFelt` and `bloodInternal` |
 | Per-player state | one mod-data table, 511 distinct keys, prefixed per system (`alc*`, `nic*`, `inf*`, ...) |
-| Offline checks | 113 test files green; the clock-order comment, every wrap target and every Java method name are checked against the installed game |
+| Offline checks | 134 test files green; the clock-order comment, every wrap target, every Java method name and the state-machine page are checked (the middle two against the installed game) |
 
 ## The layers
 
@@ -34,7 +38,7 @@ The companion assessment, what is solid and what is uneven, is `plans/review-202
  adapters    six files that do nothing unless another mod is loaded (DTEM, Bandits, A-Life, SpiffBoy,
              Wound Expansion, This Is Your Life); Bathing for Take A Bath And Shower
    +
- tooling     tests/ (fengari harness + four checkers), deploy.py, DanTraits/tools (icons, reading table)
+ tooling     tests/ (fengari harness + five checkers), deploy.py, DanTraits/tools (icons, reading table)
 ```
 
 Every system file begins `require "DanTraits"` and gets the core's globals; nothing else is shared by
@@ -179,8 +183,13 @@ problem; they are simply pairs that have to be read together.
 bleeding-as-health-damage (Blood, Clotting, Hemophilia, Anemia); wound infection to sepsis
 (Infection) and dressing and stitch care (WoundCare); one fever composed from every source (Fever),
 with the catchable illnesses (Illness: cold, flu, pneumonia, strep, stomach bug, food poisoning) and
-wound infection as its sources; one drug table of 27 medicines with build-up, half-life, side
-effects and overdose (Meds), read by every medicated condition; Faint as the one pass-out; the
+wound infection as its sources; one drug table of 28 medicines with build-up, half-life, side
+effects and overdose (Meds), read by every medicated condition, and since 2026-11-19 by everyone:
+each drug says what it does to anyone (`taking`) and to a body without the condition (`off`), Meds
+answers `DanTraits_MedFactor` / `DanTraits_MedSum` per word, MedsOff is one hook per word into the
+system that owns the thing, and MedMix runs the rules over drug families for medicines that clash
+(with alcohol, an adrenaline shot and insulin as outsiders); FirstAid is practice on a corpse and
+the Pharmacist's Handbook; Faint as the one pass-out; the
 conditions themselves (Diabetes, Heart, Asthma, Epilepsy, MS + Spoons, Arthritis, Brittle, Gout,
 Thyroid, Hay Fever, Carpal Tunnel, Tremor, Tinnitus, Dehydration, Sunburn, Concussion, Adrenaline,
 Relaxant); Knox for Resilient's roll. The health panel shows all of it by First Aid level, and a
@@ -194,8 +203,9 @@ fighting, eased by comforts), Straight Edge, Bad Day, and Positives (nine traits
 subscriptions).
 
 **Everyday life** (25 shared files, 9 client). Vitality scores diet, exercise and sleep into one 0..1
-value that lifts or drags a dozen systems through hooks; Fitness's muscle groups, plans and
-magazines; Cooking's dish tiers and Fuelled; Reading (genres, tastes, real 1993 books; its own
+value that lifts or drags a dozen systems through hooks; Nourishment asks the other question of
+food, which kinds over a week (Food's `DanTraits_FoodKinds`), and answers through four hooks;
+Fitness's muscle groups, plans and magazines; Cooking's dish tiers and Fuelled; Reading (genres, tastes, real 1993 books; its own
 cluster of five files); Laundry (five shared files around one `L` table: wash, dry, gear, traits);
 Sleep, Home, Bathing, Hot Water Bottle, Steady Hands, Gym Regular, Vegetarian, Gluten, Lactose.
 `nightQuality` and `nightScored` are the collection points for the night; `fitnessRecovery` and
@@ -219,9 +229,11 @@ credits every stat change to the system that made it while the dashboard is meas
 ## The content layer
 
 `scripts/DanTraits.txt` declares the 93 traits (cost, exclusions, three disabled in multiplayer, seven
-magazines' recipes), 45 items and 6 recipes; `registries.lua` registers the same 93 plus four retired
+magazines' recipes), the items and 6 recipes (`DanTraits_boxes.txt` and `DanTraits_BoxData.lua`, the
+medicine boxes, are written by Dan's Vanilla Fixes' `tools/gen_boxes.py`: change the tool, not the
+files); `registries.lua` registers the same 93 plus four retired
 ones kept for old saves (`DanTraits_RETIRED` swaps them out at ready step 20). `sandbox-options.txt`
-has 73 options on five pages (DanTraits 9, Health 24, Life 19, Laundry 15, Reading 6); nearly every
+has 78 options on five pages (DanTraits 9, Health 28, Life 20, Laundry 15, Reading 6); nearly every
 system has a switch, read through `DanTraits_SandboxOn/Num`. `Translate/EN` holds ~2,000 strings in
 eight files (UI and Moodles are the big two); RU covers about 39%. `server/Items/DanTraits_Distributions`
 appends the medicines and items to the game's loot tables from one spec list. Icons are drawn by
@@ -232,10 +244,10 @@ appends the medicines and items to the game's loot tables from one spec list. Ic
 `tests/harness.lua` replaces `Events` with a recorder, stubs ~30 game globals (a player with `_md`,
 `_st`, `_inv`; stats; body parts; the clock; dice you can load), loads Util, Food, core and the file
 under test, then a test fires events (`H.fire`, `H.minute()`, `H.frame(p)`) and asserts. `run_tests.py`
-first runs the four checkers: `lint_kahlua.py` (Kahlua's missing globals and its 200-local / 60-upvalue
+first runs the five checkers: `lint_kahlua.py` (Kahlua's missing globals and its 200-local / 60-upvalue
 caps, translation JSON), `check_api.py` (Java method names against the jar), `check_wraps.py` (every
 wrapped vanilla method exists in the installed game), `check_drivers.py` (the order comment matches
-the registrations). What they cannot catch: method arity, receivers they do not know, other mods'
+the registrations), `check_machines.py` (the declared state machines against `docs/state-machines.md`). What they cannot catch: method arity, receivers they do not know, other mods'
 table shapes, UI behaviour, multiplayer. `deploy.py` mirrors a mod into `~/Zomboid/mods` (and the
 Workshop folder while it exists), builds the upload folder, and refuses to deploy if the two copies
 of `DanShared_Tooltip.lua` differ.
@@ -243,7 +255,17 @@ of `DanShared_Tooltip.lua` differ.
 ## The sibling mods
 
 None requires DanTraits in `mod.info`; Challenges and Dan's Vanilla Fixes soft-detect it (nil-checked
-globals), Cartridges is read *by* DanTraits_SpiffBoy, Base Unloader and Map Legend are independent.
-Each stands alone on the Workshop, so each has its own small guard, halo, sandbox-read and wrap
-idiom. `DanShared_Tooltip.lua` (byte-identical in DanTraits and Dan's Vanilla Fixes, enforced by
-deploy.py and a test) is the one shared-by-copy library and the model for sharing anything else.
+globals), Cartridges is read *by* DanTraits_SpiffBoy, Appliances and Climate Control reach it through
+its hooks when it is there, and Base Unloader, Map Legend, Storage, Weapons, Security and Historical
+Weather are independent. Each stands alone on the Workshop, so each has its own small guard, halo,
+sandbox-read and wrap idiom. `DanShared_Tooltip.lua` (byte-identical in DanTraits and Dan's Vanilla
+Fixes, enforced by deploy.py and a test) is the one shared-by-copy library and the model for sharing
+anything else. It is also the only way lines get under an item's tooltip: every feature registers a
+source (twelve by 2026-11-19, the insulin lines the last to move in), the strip draws them in one
+box, and it keeps a tooltip's lines for a quarter of a second, so a source may be as slow as it
+needs to be and none wraps `ISToolTipInv.render` itself.
+
+Three of the newer mods keep lists of world objects (Storage's shelves, Security's cameras and
+stations, Climate's units) with the same rules, each written out by hand: join the list from
+`MapObjects.OnLoadWithSprite` and `OnObjectAdded`, drop an object whose square has no chunk, and
+never rely on weak tables (the game's Lua has none).

@@ -27,6 +27,20 @@
 -- The third way is DanTraits_MedMix.lua's: a combination lived through is
 -- learned, with a little experience.
 --
+-- The handbook is also a reference (DanTraits_HandbookAtHand). First Aid is
+-- what a character remembers about medicine; the book is looking it up. With
+-- it at hand a character who can read sees every line about a medicine and
+-- every combination, whatever their First Aid (client/DanTraits_MedInfo.lua,
+-- DanTraits_MedMixKnows), and can name a combination that is running. At hand:
+--   in the main inventory, NOT in a bag. It weighs 5, and a bag would take
+--   most of that off: the weight is the cost of carrying it; or
+--   within FA.REACH squares of the character, on the floor or in a container
+--   there (a shelf, a desk, a bag put down), so it works from where it is kept.
+-- Looking a thing up teaches nothing: a sitting of study is what moves a
+-- combination from the page to memory. It is rare
+-- (DanTraits_Distributions.lua). This part does not need sandbox
+-- FirstAidPractice, which is about training.
+--
 -- Sandbox FirstAidPractice off: neither option is offered.
 -- Mod data: faDay / faN (practices today), faStudyDay / faStudyN (sittings today).
 -- A corpse's mod data: DanTraitsPractice = { stitch = true, dissect = true }.
@@ -45,6 +59,8 @@ local FA = {
     DISSECT  = { xp = 30, unhappy = 12, stress = 0.1, panic = 50, faint = 0.4, time = 2400, blunt = 3 },   -- blunt: 1 in this many
     STUDY    = { xp = 20, boredom = 15, unhappy = 4, fatigue = 0.02, perDay = 3, time = 1800 },
     HANDBOOK = "DanTraits.PharmacyHandbook",
+    REACH    = 1,          -- squares around the character the handbook can be read from
+    LOOK_MS  = 500,        -- the search for it is kept this long (a tooltip asks every frame or so)
     FEAR     = "base:hemophobic",
     ILLITERATE = "base:illiterate",
 }
@@ -218,4 +234,68 @@ function DanTraits_StudyDone(player)
         DanTraits_NotifyGood(player, "UI_DanTraits_MedMixLearned_" .. rule)
     end
     return s.xp, rule
+end
+
+-- The handbook as a reference ----------------------------------------------------------------
+
+local function holds(cont)
+    local found = false
+    pcall(function() found = cont:containsTypeRecurse(FA.HANDBOOK) == true end)
+    return found
+end
+
+-- on the floor of a square, or in anything standing or lying on it
+local function onSquare(sq)
+    local found = false
+    pcall(function()
+        local objs = sq:getObjects()
+        for i = 0, objs:size() - 1 do
+            local obj = objs:get(i)
+            local n = obj and obj.getContainerCount and obj:getContainerCount() or 0
+            for c = 0, n - 1 do
+                if holds(obj:getContainerByIndex(c)) then found = true return end
+            end
+        end
+        local dropped = sq:getWorldObjects()
+        for i = 0, dropped:size() - 1 do
+            local item = dropped:get(i):getItem()
+            if DanTraits_IsHandbook(item) then found = true return end
+            if item and instanceof(item, "InventoryContainer") and holds(item:getInventory()) then found = true return end
+        end
+    end)
+    return found
+end
+
+local function lookFor(player)
+    local carried = false
+    pcall(function() carried = player:getInventory():containsType(FA.HANDBOOK) == true end)
+    if carried then return true end
+    local near = false
+    pcall(function()
+        local at = player:getCurrentSquare()
+        local cell = at and getCell()
+        if not cell then return end
+        local x, y, z = at:getX(), at:getY(), at:getZ()
+        for dx = -FA.REACH, FA.REACH do
+            for dy = -FA.REACH, FA.REACH do
+                local sq = cell:getGridSquare(x + dx, y + dy, z)
+                if sq and onSquare(sq) then near = true return end
+            end
+        end
+    end)
+    return near
+end
+
+-- true when this character can look a medicine up right now
+local looked = {}   -- by player number: { at = ms, has = bool }
+function DanTraits_HandbookAtHand(player)
+    if not player then return false end
+    if DanTraits_HasVanillaTrait(player, FA.ILLITERATE) then return false end
+    local num, now = 0, getTimestampMs and getTimestampMs() or nil
+    pcall(function() num = player:getPlayerNum() or 0 end)
+    local last = looked[num]
+    if last and now and last.player == player and now - last.at < FA.LOOK_MS and now >= last.at then return last.has end
+    local has = lookFor(player)
+    looked[num] = { at = now or 0, has = has, player = player }
+    return has
 end

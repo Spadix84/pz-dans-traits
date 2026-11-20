@@ -33,4 +33,18 @@ module Base
             rotate = 0.0 0.0 -90.0,
         }
     }
+
+    /* The Washboard (item DanTraits.Washboard). Built by art/washboard: a
+       wooden frame on two feet, a crimped zinc sheet and a printed header
+       board. A ground model only (the item is carried, never held), built
+       the way it lies: +Y up with its back on the floor at y 0, +X up the
+       board, the origin at the middle of its length, so it needs no world
+       attachment. Sized against vanilla's wooden cutting board, which it
+       used to borrow (0.42 long against the board's 0.36); if it is too big
+       or small in the game, add a scale here (scale = 0.8, say). */
+    model DanTraits_WashboardGround
+    {
+        mesh = DanTraits_Washboard,
+        texture = DanTraits_Washboard,
+    }
 }
