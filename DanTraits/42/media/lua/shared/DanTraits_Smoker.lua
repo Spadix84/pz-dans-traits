@@ -115,6 +115,8 @@ local NIC_BUZZ_SHOW     = 0.5     -- buzz at which "Head rush" shows
 -- nicotine gum
 local NIC_GUM_RELIEF    = 0.6     -- share of the craving (and the irritability) a piece takes away
 local NIC_GUM_ITEM      = "DanTraits.NicotineGum"
+local NIC_GUM_DOSE      = 0.4     -- a piece, as a share of a cigarette, to someone who has never had the habit
+local NIC_GUM_NOVICE_SICK = 8     -- food sickness a piece adds to them, fading as tolerance builds
 -- ex-smokers
 local NIC_CUE_H         = 2160    -- cravings on cue for 90 days after quitting, fading
 local NIC_CUE_STRESS    = 0.5     -- stress (0..1) that sets one off (or Drunk level 2)
@@ -402,6 +404,17 @@ function DanTraits_ChewNicotineGum(player)
     if not player then return false end
     local d = smokerData(player)
     local stats = player:getStats()
+    -- someone who has never had the habit: it is a dose of nicotine like any
+    -- other (a light head, a sour stomach, and the meter that makes a Smoker
+    -- fills). An ex-smoker's gum stays the safe thing it is. Sandbox MedOffLabel.
+    if not isSmoker(player) and not hasVanillaTrait(player, "base:smoker") and not d.nicEx
+        and (not DanTraits_MedOffLabelOn or DanTraits_MedOffLabelOn()) then
+        local novice = 1 - clamp01(d.nicMeter / NIC_GAIN)
+        applyDose(player, NIC_GUM_DOSE, false, { smoker = false, meter = d.nicMeter, w = 0 })
+        if novice > 0 then DanTraits_StatAdd(stats, CharacterStat.FOOD_SICKNESS, NIC_GUM_NOVICE_SICK * novice) end
+        notify(player, "UI_DanTraits_SmokerGumNovice")
+        return true
+    end
     local ws = withdrawalStat()
     if ws and isSmoker(player) then
         pcall(function()

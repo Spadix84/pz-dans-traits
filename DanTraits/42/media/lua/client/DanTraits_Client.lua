@@ -125,6 +125,12 @@ local function queue(playerObj, item, kind, doses, strips)
     ISTimedActionQueue.add(ISDiabetesAction:new(playerObj, item, kind, doses, strips))
 end
 
+-- a tooltip under an option that stays available: the warning for something unwise
+local function warn(option, textKey)
+    greyOut(option, textKey)
+    option.notAvailable = false
+end
+
 local function onInject(pen, playerObj, doses) queue(playerObj, pen, "inject", doses) end
 local function onCheckSugar(meter, playerObj, strips) queue(playerObj, meter, "test", nil, strips) end
 local function onTakeMetformin(pills, playerObj) queue(playerObj, pills, "pill") end
@@ -135,11 +141,13 @@ local function diabetesMenu(playerNum, context, items)
     local playerObj = getSpecificPlayer(playerNum)
     if not playerObj then return end
     local diabetic = DanTraits_IsDiabetic and DanTraits_IsDiabetic(playerObj)
+    -- anyone can take them (sandbox MedOffLabel): a non-diabetic is warned, not stopped
+    local anyone = DanTraits_MedOffLabelOn ~= nil and DanTraits_MedOffLabelOn()
 
     local pen = findFirst(items, DanTraits_IsInsulin)
     if pen then
         local option = context:addOption(getText("ContextMenu_DanTraits_Inject"), pen, nil)
-        if not diabetic then
+        if not diabetic and not anyone then
             greyOut(option, "Tooltip_DanTraits_NotDiabetic")
         elseif usesOf(pen) <= 0 then
             greyOut(option, "Tooltip_DanTraits_InsulinEmpty")
@@ -152,8 +160,10 @@ local function diabetesMenu(playerNum, context, items)
             for _, n in ipairs(INJECT_DOSES) do
                 local label = getText("ContextMenu_DanTraits_InjectDoses", n)
                 local o = sub:addOption(label, pen, onInject, playerObj, n)
-                if n > left then greyOut(o, "Tooltip_DanTraits_InsulinShort") end
+                if n > left then greyOut(o, "Tooltip_DanTraits_InsulinShort")
+                elseif not diabetic then warn(o, "Tooltip_DanTraits_InsulinNotDiabetic") end
             end
+            if not diabetic then warn(option, "Tooltip_DanTraits_InsulinNotDiabetic") end
         end
     end
 
@@ -171,7 +181,7 @@ local function diabetesMenu(playerNum, context, items)
     local pills = findFirst(items, DanTraits_IsMetformin)
     if pills then
         local option = context:addOption(getText("ContextMenu_DanTraits_TakeMetformin"), pills, onTakeMetformin, playerObj)
-        if not diabetic then
+        if not diabetic and not anyone then
             greyOut(option, "Tooltip_DanTraits_NotDiabetic")
         elseif usesOf(pills) <= 0 then
             greyOut(option, "Tooltip_DanTraits_MetforminEmpty")
@@ -211,6 +221,8 @@ local AGE2_PILLS = {
     { item = "DanTraits.NightColdLiquid", take = "ContextMenu_DanTraits_TakeDoseLiquid" },
     { item = "DanTraits.DayColdCapsules", take = "ContextMenu_DanTraits_TakeTablet" },
     { item = "DanTraits.CoughSyrup", take = "ContextMenu_DanTraits_TakeDoseLiquid" },
+    -- the multivitamin (2026-11-19, DanTraits_Nourishment.lua)
+    { item = "DanTraits.Multivitamins", take = "ContextMenu_DanTraits_TakeTablet" },
 }
 local function age2PillsMenu(playerNum, context, items)
     local playerObj = getSpecificPlayer(playerNum)

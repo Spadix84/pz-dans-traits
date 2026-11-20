@@ -1,0 +1,36 @@
+module Base
+{
+    /* The Pill Caddy (item DanTraits.PillCaddy). Built by art/pillcaddy: a
+       seven-day organiser with a belt clip on its back, written straight to
+       the game's .X format in the space vanilla's belt items share (read from
+       the walkie-talkie, the military canteen and the body's walkie_belt_left
+       and walkie_belt_right attachments): +Y up the body with the item's foot
+       at the origin, +X out from the hip (the lids), -X against the trousers
+       (the clip). Like the canteen it has no belt attachment of its own; if it
+       sits high or low on the belt, give the model an
+           attachment walkie_belt_left  { offset = 0.0 <y> 0.0, rotate = 0.0 0.0 0.0, }
+       and the same for walkie_belt_right, as vanilla's hose has (which way a
+       positive <y> moves it has not been tried). The models are in module
+       Base, where vanilla's are and the item's StaticModel finds them. */
+    model DanTraits_PillCaddy
+    {
+        mesh = DanTraits_PillCaddy,
+        texture = DanTraits_PillCaddy,
+    }
+
+    /* On the ground: the same mesh laid on its back, lids up, resting on its
+       clip. A ground item's model is moved by the inverse of its "world"
+       attachment (ItemModelRenderer), with +Y up: the turn takes the lids'
+       +X to +Y and the offset is the point that lands on the floor, the
+       clip's foot at the middle of the caddy's length. */
+    model DanTraits_PillCaddyGround
+    {
+        mesh = DanTraits_PillCaddy,
+        texture = DanTraits_PillCaddy,
+        attachment world
+        {
+            offset = -0.0206 0.065 0.0,
+            rotate = 0.0 0.0 -90.0,
+        }
+    }
+}

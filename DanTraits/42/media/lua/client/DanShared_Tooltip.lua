@@ -27,9 +27,12 @@ function T.add(id, order, fn)
     end)
 end
 
--- every source's lines for this item, or nil
+-- every source's lines for this item, or nil. Other mods show this tooltip for
+-- things that are not inventory items; every source calls item methods, and a
+-- call that fails inside pcall still logs a stack trace each frame, so those
+-- get no strip.
 function T.lines(player, item)
-    if not player or not item then return nil end
+    if not player or not item or not instanceof(item, "InventoryItem") then return nil end
     local all = {}
     for _, s in ipairs(T.sources) do
         local ok, lines = pcall(s.fn, player, item)

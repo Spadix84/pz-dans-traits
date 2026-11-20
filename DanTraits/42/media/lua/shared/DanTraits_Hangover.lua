@@ -111,7 +111,9 @@ local function updateHangoverMinute(player, d)
     -- drinking: build the load; a drink mid-hangover pauses it
     local drinking = intox > DRINK.buzz
     if drinking then
-        d.hoLoad = d.hoLoad + (intox - DRINK.buzz) / (1 - DRINK.buzz) / 60
+        -- x the sober pace: the load is in drunk-hours at the game's sobering speed, so a
+        -- drunk that lasts longer (SoberHours) is not a heavier night for the same drink
+        d.hoLoad = d.hoLoad + (intox - DRINK.buzz) / (1 - DRINK.buzz) / 60 * DanTraits_SoberPace()
         d.hoDrinking = true
     elseif intox < DRINK.sober and d.hoDrinking then
         d.hoDrinking = false

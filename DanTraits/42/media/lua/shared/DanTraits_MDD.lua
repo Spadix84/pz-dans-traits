@@ -245,7 +245,7 @@ local function updateMddTen(player, d)
         local _, habits = mddRelief(player, d)
         d.mddHoursLeft = (d.mddHoursLeft or 0) - (1 / 6) * (1 + habits * MDD_RECOVERY_BONUS + benefit * MDD_MED_RECOVERY)
         if mddDrinking(player) then
-            d.mddSeverity = math.min(1, d.mddSeverity + MDD_DRINK_SEVERITY)
+            d.mddSeverity = math.min(1, d.mddSeverity + MDD_DRINK_SEVERITY * DanTraits_SoberPace())   -- the pace: a longer drunk, the same cost per drink
         end
         if d.mddHoursLeft <= 0 then
             d.mddEpisode = false

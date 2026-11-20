@@ -43,13 +43,23 @@ local notify = DanTraits_Notify
 local FT_MIN_REAL_S   = 8       -- never out for less than this, in real seconds
 local FT_SETTLE_MS    = 1500    -- let the fall play out before sitting down
 local FT_FALL_WOUND_MS = 4000   -- a scratch from the fall itself does not wake you (found in game: every diabetic blackout ended at once)
--- Time runs fast while you are out, as it does asleep, once the real-seconds
--- floor has passed, and back to normal speed when you come round. Found in
--- play 2026-10-09: the speed buttons do not stay on while you are down (the
--- game drops back to normal speed every frame a player is falling or has just
--- moved), so a fifteen-minute heart attack had to be sat through. Single
--- player only; a paused game is left paused.
+-- Time while you are out. The speed buttons and keys are the player's the
+-- whole time. Once the real-seconds floor has passed the mod presses the
+-- faster fast-forward for them, once, if the game is still at normal speed
+-- (a fifteen-minute heart attack had to be sat through, 2026-10-09); after
+-- that it leaves the speed alone, so play, either fast-forward or pause
+-- sticks, and the game's own drop to normal speed when a zombie is close
+-- holds. Coming round puts a fast speed back to normal. Single player only.
+--
+-- Read from the jar 2026-11-12 (SpeedControls.SetCurrentGameSpeed):
+-- setGameSpeed only says which button is lit, and puts the real multiplier
+-- (GameTime.multiplier) back to 1. The buttons and the keys set the
+-- multiplier themselves afterwards (5, 20, 40: SpeedControlsHandler.lua). The
+-- code here used to call setGameSpeed(3) alone, on every frame the speed was
+-- under 3: time never ran fast, no button was lit, and a click on the first
+-- fast-forward was undone a frame later. That was the locked time controls.
 local FT_FAST_SPEED   = 3       -- the speed controls' third step (the faster fast-forward)
+local FT_FAST_MULT    = 20      -- and the multiplier that step runs at
 
 local function gameSpeed()
     local speed = nil
@@ -57,8 +67,15 @@ local function gameSpeed()
     return speed
 end
 
-local function setSpeed(speed)
-    if setGameSpeed then pcall(setGameSpeed, speed) end
+-- the step and its multiplier, in the order the game's own keys set them
+local function setSpeed(speed, mult)
+    if not setGameSpeed then return end
+    pcall(setGameSpeed, speed)
+    pcall(function() getGameTime():setMultiplier(mult) end)
+end
+
+local function singlePlayer()
+    return not (isClient and isClient())
 end
 
 function DanTraits_Collapse(player)
@@ -74,7 +91,7 @@ function DanTraits_Collapse(player)
     end)
 end
 
--- the one who is out: { player, startMs, untilMs, untilHours, textKey, deep, wounds }
+-- the one who is out: { player, startMs, untilMs, untilHours, textKey, deep, wounds, ticks, sped }
 local hold = nil
 local FT_CHECK_TICKS = 10      -- look for new wounds this often
 
@@ -140,7 +157,7 @@ local function comeRound(say)
     local player, key = hold.player, hold.textKey
     setBlocked(player, false)
     fade(player, false)
-    if hold.sped and (gameSpeed() or 0) > 1 then setSpeed(1) end
+    if singlePlayer() and (gameSpeed() or 0) > 1 then setSpeed(1, 1) end   -- whoever set it fast
     hold = nil
     if player:isDead() then return end
     sitDown(player)
@@ -191,11 +208,11 @@ local function onFaintTick()
         return
     end
     hold.ticks = hold.ticks + 1
-    if now >= hold.untilMs and not (isClient and isClient()) then
+    if not hold.sped and now >= hold.untilMs and singlePlayer() then
         local speed = gameSpeed()
-        if speed and speed > 0 and speed < FT_FAST_SPEED then   -- 0 is paused: leave it
-            setSpeed(FT_FAST_SPEED)
-            hold.sped = true
+        if speed and speed > 0 then          -- 0 is paused: wait for the game to run again
+            hold.sped = true                 -- once; from here the speed is the player's
+            if speed == 1 then setSpeed(FT_FAST_SPEED, FT_FAST_MULT) end   -- a speed already picked stays
         end
     end
     if not hold.deep and hold.ticks % FT_CHECK_TICKS == 0 then

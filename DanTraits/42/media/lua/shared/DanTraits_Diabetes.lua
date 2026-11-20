@@ -29,6 +29,13 @@ local foodTags = DanTraits_FoodTags
 -- not more than once in half an hour; the health drain carries on meanwhile.
 -- Sugar above 180 also feeds wound infection and
 -- slows healing (the Infection file's hazard and growth hooks).
+-- Insulin in someone who is not diabetic (sandbox MedOffLabel): a guest of the
+-- model for as long as it lasts (d.diaGuest). A healthy body holds
+-- DIA.GUEST_SETPOINT hard from above (a meal barely shows) and only weakly
+-- from below, so injected insulin wins: one dose is hardly felt, two are a
+-- real low, three or more the worst of it, with everything a diabetic's low
+-- does. Sugar eaten or drunk counts while it lasts. Once the insulin is spent
+-- and the sugar is back in range, the guest's data is dropped.
 -- Drinks reach the character through ISDrinkFluidAction.updateEat, wrapped
 -- here through DanTraits_Wrap with the tag "drink-intake" (carbohydrates, the
 -- Vitality drink hook, the `drink` hook and `alcoholDrunk`, each once per
@@ -99,6 +106,9 @@ local DIA = {
     STAT_RAMP            = 2,                      -- per minute towards a mood/sickness floor
     INF_HAZARD           = 1.0,                    -- wound infection chance x (1 + this x t), t = 0 at DIA.HIGH[1] up to 1 at DIA.HIGH[3]
     INF_GROWTH           = 0.5,                    -- infection climb x (1 + this x t): high sugar feeds it and slows healing
+    GUEST_SETPOINT       = 95,                     -- a healthy body's blood sugar (insulin taken without diabetes)...
+    GUEST_DOWN           = 0.5,                    -- ...per minute, the share of the gap it closes from above (its own insulin)...
+    GUEST_UP             = 0.01,                   -- ...and from below (the liver against an injection)
 
 }
 local INSULIN_ITEM   = "DanTraits.InsulinPen"
@@ -112,6 +122,17 @@ local function diaHas(player)
     return hasTrait(player, "diabetes1") or hasTrait(player, "diabetes2")
 end
 DanTraits_IsDiabetic = diaHas
+
+-- a non-diabetic with injected insulin still working (the header's guest)
+local function diaGuest(player)
+    if not player or diaHas(player) then return false end
+    local d = player:getModData().DanTraits
+    return d ~= nil and d.diaGuest == true
+end
+DanTraits_DiaGuest = diaGuest
+
+-- the model is running for this character: a diabetic, or a guest
+local function diaActive(player) return diaHas(player) or diaGuest(player) end
 
 local function diaData(player)
     local d = traitData(player)
@@ -164,7 +185,7 @@ end
 
 -- called from the eat hook with the portion actually eaten
 function DanTraits_DiaOnEat(player, item, fraction)
-    if not diaHas(player) then return false end
+    if not diaActive(player) then return false end
     local carbs = 0
     pcall(function() carbs = item:getCarbohydrates() or 0 end)
     carbs = carbs * math.max(0, math.min(1, fraction or 1))
@@ -176,7 +197,7 @@ end
 
 -- called from the drink hook with the carbohydrates in what was swallowed (drinks are all fast)
 function DanTraits_DiaOnDrink(player, carbs)
-    if not diaHas(player) or not carbs or carbs <= 0 then return false end
+    if not diaActive(player) or not carbs or carbs <= 0 then return false end
     local d = diaData(player)
     d.diaFast = d.diaFast + carbs
     return true
@@ -190,10 +211,20 @@ end
 
 -- called by the injection action; returns the doses actually injected
 function DanTraits_DiaInject(player, doses)
-    if not player or not diaHas(player) then return 0 end
+    if not player then return 0 end
+    local healthy = not diaHas(player)
+    if healthy and not (DanTraits_MedOffLabelOn and DanTraits_MedOffLabelOn()) then return 0 end
     doses = math.max(0, math.floor(doses or 1))
     if doses == 0 then return 0 end
     local d = diaData(player)
+    if healthy then
+        -- not diabetic: the model runs for them until this has worn off
+        if not d.diaGuest then
+            d.diaGuest = true
+            d.glucose, d.diaFast, d.diaSlow, d.diaInsulin, d.diaKetoHours = DIA.GUEST_SETPOINT, 0, 0, {}, 0
+        end
+        notify(player, "UI_DanTraits_DiaGuestInject")
+    end
     table.insert(d.diaInsulin, { dose = doses, t = 0 })
     return doses
 end
@@ -210,7 +241,7 @@ end
 function DanTraits_DiaRead(player)
     if not player then return nil end
     local g
-    if diaHas(player) then g = diaData(player).glucose else g = 85 + ZombRand(30) end
+    if diaActive(player) then g = diaData(player).glucose else g = 85 + ZombRand(30) end
     g = math.floor(g + 0.5)
     return g, (g < DIA.LOW[1] or g >= DIA.HIGH[1])
 end
@@ -501,10 +532,23 @@ function DanTraits_DiaHighFloor(hours)
     return DIA.HEALTH_FLOOR * math.max(0, math.min(1, 1 - t))
 end
 
+-- the guest's stay is over: the model's data goes, as if it had never run
+local function diaGuestLeaves(player, d)
+    diaMoodle(player, d, 0, 0)
+    d.diaGuest, d.glucose, d.diaFast, d.diaSlow, d.diaInsulin, d.diaKetoHours = nil, nil, nil, nil, nil, nil
+    d.diaFumble, d.diaLow, d.diaHaloIn, d.diaFaintGap, d.diaNightWoke, d.diaEndPrev = nil, nil, nil, nil, nil, nil
+end
+
 local function updateDiabetesMinute(player, d)
+    local guest = false
     if not diaHas(player) then
-        if d and d.diaMoodle then diaMoodle(player, d, 0, 0) end
-        return
+        guest = d ~= nil and d.diaGuest == true
+        if not guest then
+            if d and d.diaMoodle then diaMoodle(player, d, 0, 0) end
+            return
+        end
+        -- switched off mid-stay: let go at once
+        if not (DanTraits_MedOffLabelOn and DanTraits_MedOffLabelOn()) then diaGuestLeaves(player, d) return end
     end
     d = diaData(player)
     local stats = player:getStats()
@@ -542,8 +586,12 @@ local function updateDiabetesMinute(player, d)
     end
     d.diaInsulin = keep
 
-    -- the body's own regulation: none for Type 1, resistance-limited for Type 2
-    if hasTrait(player, "diabetes1") then
+    -- the body's own regulation: none for Type 1, resistance-limited for Type 2,
+    -- a healthy guest's hard from above and weak from below
+    if guest then
+        local gap = DIA.GUEST_SETPOINT - g
+        g = g + gap * (gap < 0 and DIA.GUEST_DOWN or DIA.GUEST_UP)
+    elseif hasTrait(player, "diabetes1") then
         g = g + DIA.T1_DRIFT
     else
         local setpoint = DIA.T2_SETPOINT + DIA.T2_SETPOINT_RES * res
@@ -562,7 +610,7 @@ local function updateDiabetesMinute(player, d)
     end
     if DanTraits_FitAfterglow then g = g - DIA.AFTER_DROP * DanTraits_FitAfterglow(player) end
     if asleep then g = g - DIA.SLEEP_DROP end
-    if drunk then g = g - DIA.ALCOHOL_DROP end
+    if drunk then g = g - DIA.ALCOHOL_DROP * DanTraits_SoberPace() end   -- the pace: a longer drunk, the same drop per drink
     if panic > DIA.PANIC_MIN then g = g + (panic - DIA.PANIC_MIN) / (100 - DIA.PANIC_MIN) * DIA.PANIC_RISE end
     g = g + DIA.FEVER_RISE * DanTraits_Strength("DanTraits_Fever", player)
 
@@ -572,12 +620,16 @@ local function updateDiabetesMinute(player, d)
     -- symptoms
     local low, high = diaTier(g)
     if high >= 3 then d.diaKetoHours = d.diaKetoHours + 1 / 60 else d.diaKetoHours = math.max(0, d.diaKetoHours - 1 / 60) end
-    diaHalo(player, d, low, high)
-    diaMoodle(player, d, low, high)
+    -- the low as it is felt (DanTraits_MedMix.lua: a beta blocker hides the first warning signs)
+    local felt = low
+    if low > 0 then felt = math.max(0, math.min(low, tonumber(DanTraits_RunHooks("diaLowFelt", low, player, d)) or low)) end
+    diaHalo(player, d, felt, high)
+    diaMoodle(player, d, felt, high)
     if (d.diaFaintGap or 0) > 0 then d.diaFaintGap = d.diaFaintGap - 1 end
     d.diaFumble = low > 0 and DIA.LOW_FUMBLE[low] or 0
     d.diaLow = low > 0 and low or nil
     diaNightLow(player, d, low, asleep)
+    if guest and low == 0 and high == 0 and #d.diaInsulin == 0 then diaGuestLeaves(player, d) return end
     if low == 0 and high == 0 then return end
 
     -- the symptoms (the stat helpers never throw; the body-damage calls are the game's)
@@ -614,13 +666,13 @@ end
 -- 0..1 how bad a low is now (a third a tier), 0 for anyone else; Epilepsy and
 -- Steady Hands read it
 function DanTraits_DiaLow(player)
-    if not player or not diaHas(player) then return 0 end
+    if not player or not diaActive(player) then return 0 end
     return (diaData(player).diaLow or 0) / #DIA.LOW
 end
 
 -- shakiness adds to every weapon swing, Fumbler or not
 function DanTraits_ExtraFumble(player)
-    if not player or not diaHas(player) then return 0 end
+    if not player or not diaActive(player) then return 0 end
     return diaData(player).diaFumble or 0
 end
 

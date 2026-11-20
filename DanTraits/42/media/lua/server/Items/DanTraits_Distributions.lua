@@ -363,6 +363,24 @@ local ITEMS = {
         clutter = { ClosetItems = 0.01 },
     },
     {
+        -- multivitamins (DanTraits_Nourishment.lua): a household thing, so more in
+        -- bathrooms and kitchens and on shop shelves than in a hospital
+        name = "DanTraits.Multivitamins",
+        procedural = {
+            BathroomCabinet = 3, BathroomCounter = 1, BathroomShelf = 1,
+            MedicalCabinet = 2, MedicalClinicDrugs = 2, MedicalStorageDrugs = 3,
+            StoreShelfMedical = 6, SafehouseMedical = 4, SafehouseMedical_Mid = 2, SafehouseMedical_Late = 1,
+            KitchenRandom = 0.3, CrateMedical = 2, GroceryBag = 0.1,
+        },
+        suburbs = {
+            { { "all", "medicine", "items" }, 2 },
+            { { "all", "inventoryfemale", "items" }, 0.1 },
+            { { "all", "inventorymale", "items" }, 0.05 },
+        },
+        bags = { HandbagsAndPurses = 0.05 },
+        clutter = {},
+    },
+    {
         -- not medicine here: it turns up rarely where the cigarettes are
         -- (for scale, a pack is 20 to 50 behind a tobacco counter, 4 on a bar)
         name = "DanTraits.NicotineGum",
@@ -424,6 +442,19 @@ local ITEMS = {
             WaitingRoomDesk = 1, StoreShelfMedical = 1, BookstoreMedical = 2, LibraryMedical = 2,
             LibraryMagazines = 0.5, MagazineRackMixed = 0.3, CrateMagazines = 0.3,
             BathroomShelf = 0.05, BedroomSidetable = 0.05, TestingLab = 1,
+        },
+        suburbs = {},
+        bags = {},
+        clutter = {},
+    },
+    {
+        -- the Pharmacist's Handbook (DanTraits_FirstAid.lua): behind the pharmacy
+        -- counter and in medical offices, the medical shelves of bookshops and
+        -- libraries; rarer than the magazines
+        name = "DanTraits.PharmacyHandbook",
+        procedural = {
+            MedicalOfficeDesk = 1, MedicalOfficeCounter = 1, StoreShelfMedical = 0.5,
+            BookstoreMedical = 2, LibraryMedical = 2, MedicalClinicDrugs = 0.5, MedicalStorageDrugs = 0.5,
         },
         suburbs = {},
         bags = {},
@@ -514,6 +545,7 @@ local CADDY_CONTENTS = {
         "DanTraits.Anticonvulsants", 3,
         "DanTraits.Metformin", 3,
         "DanTraits.IronPills", 3,
+        "DanTraits.Multivitamins", 4,
         "DanTraits.Diazepam", 2,
         "DanTraits.NicotineGum", 2,
         "DanTraits.Sumatriptan", 2,

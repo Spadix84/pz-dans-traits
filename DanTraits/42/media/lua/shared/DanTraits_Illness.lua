@@ -248,8 +248,10 @@ end
 
 -- x every chance to catch something; lungs: the cold's extras; catchCold: for
 -- the game's cold meter, which reads the two traits itself and has Vitality's
--- own hook on it
-local function resistance(player, lungs, catchCold)
+-- own hook on it; id: the illness being rolled for, when there is one (the
+-- illnessCatch hook: a drug that wears the defences down, or guards against
+-- the flu, DanTraits_MedsOff.lua)
+local function resistance(player, lungs, catchCold, id)
     local k = 1
     if not catchCold then
         if hasVanillaTrait(player, "base:pronetoillness") then k = k * ILL.PRONE end
@@ -264,7 +266,8 @@ local function resistance(player, lungs, catchCold)
     k = k * (1 + ILL.HUNGER * over(statOf(player, CharacterStat.HUNGER), ILL.HUNGER_FROM, ILL.HUNGER_FULL))
     k = k * (1 + ILL.STRESS * clamp01(statOf(player, CharacterStat.STRESS)))
     if lungs and (hasTrait(player, "smoker") or hasVanillaTrait(player, "base:smoker")) then k = k * ILL.SMOKER end
-    return k
+    k = tonumber(DanTraits_RunHooks("illnessCatch", k, player, id)) or k
+    return math.max(0, k)
 end
 DanTraits_IllnessResistance = resistance
 
@@ -293,7 +296,7 @@ end
 -- the symptoms start; floor: a severity the peak is at least (an adopted cold)
 local function onset(player, d, id, floor)
     local def = ILLNESSES[id]
-    local peak = randRange(def.peak[1], def.peak[2]) * resistance(player, def.lungs) ^ ILL.PEAK_RESIST
+    local peak = randRange(def.peak[1], def.peak[2]) * resistance(player, def.lungs, nil, id) ^ ILL.PEAK_RESIST
     if def.risky and atRisk(player) then peak = peak * ILL.RISK end
     peak = math.max(0.2, floor or 0, math.min(1, peak))
     d.ill[id] = { t = 0, len = randRange(def.len[1], def.len[2]), peak = math.min(1, peak), sev = 0, fev = 0 }
@@ -316,8 +319,9 @@ local function atHome(player, d)
     return DanTraits_HomeAtPlace(d.hmHome, x, y) == true
 end
 
--- how fast the course runs this minute (x real time)
-local function pace(player, d, def)
+-- how fast the course runs this minute (x real time); the illnessPace hook
+-- can hurry one illness (an antiviral for the flu, DanTraits_MedsOff.lua)
+local function pace(player, d, def, id)
     local k = 1
     if DanTraits_Asleep(player) then
         k = atHome(player, d) and ILL.REST_HOME or ILL.REST_ASLEEP
@@ -327,6 +331,7 @@ local function pace(player, d, def)
         if hard then k = ILL.EXERTING end
     end
     if def.kind == "bacterial" and DanTraits_AntibioticOn(player) then k = k * ILL.ABX_PACE end
+    k = tonumber(DanTraits_RunHooks("illnessPace", k, player, id)) or k
     return k
 end
 
@@ -392,19 +397,19 @@ local function coldChances(player, d)
         DanTraits_DeltaRemember(d, "catchCold", 0)
         if roll(ILL.COLD_CATCH) then catch(player, d, "cold") end
     end
-    local h = ILL.COLD_BASE_H * (winter() and ILL.COLD_WINTER or 1) * resistance(player, true) * frequency()
+    local h = ILL.COLD_BASE_H * (winter() and ILL.COLD_WINTER or 1) * resistance(player, true, nil, "cold") * frequency()
     if roll(h / 60) then catch(player, d, "cold") end
 end
 
 -- the flu's season, and what a cold or the flu can turn into
 local function otherChances(player, d)
     local k = frequency()
-    if winter() and roll(ILL.FLU_BASE_H * resistance(player, true) * k / 60) then catch(player, d, "flu") end
+    if winter() and roll(ILL.FLU_BASE_H * resistance(player, true, nil, "flu") * k / 60) then catch(player, d, "flu") end
     local cold, flu = d.ill.cold, d.ill.flu
     local chest = math.max(cold and cold.len and (cold.sev or 0) * ILL.PNEU_COLD_H or 0,
                            flu and flu.len and (flu.sev or 0) * ILL.PNEU_FLU_H or 0)
     if chest > 0 and on("pneumonia") and not d.ill.pneumonia then
-        local h = chest * resistance(player, true) * k
+        local h = chest * resistance(player, true, nil, "pneumonia") * k
         local hard = false
         pcall(function() hard = player:isRunning() or player:isSprinting() end)
         if hard then h = h * ILL.PNEU_EXERT end
@@ -416,7 +421,7 @@ local function otherChances(player, d)
         if roll(h / 60) then catch(player, d, "pneumonia") end
     end
     local strep = ILL.STREP_BASE_H + ((cold and cold.len) and ILL.STREP_COLD_H or 0)
-    if roll(strep * resistance(player, false) * k / 60) then catch(player, d, "strep") end
+    if roll(strep * resistance(player, false, nil, "strep") * k / 60) then catch(player, d, "strep") end
 end
 DanTraits_IllnessOtherChances = otherChances   -- tests
 
@@ -488,7 +493,7 @@ local function updateIllnessMinute(player, d)
             end
         end
         if rec and rec.len then
-            rec.t = rec.t + pace(player, d, def) / 60
+            rec.t = rec.t + pace(player, d, def, id) / 60
             if rec.t >= rec.len then
                 d.ill[id] = nil
                 if def.immune then d.illImmune[id] = now + randRange(def.immune[1], def.immune[2]) end
@@ -543,7 +548,7 @@ end)
 -- the game's cold meter, by the body's resistance and the sandbox
 DanTraits_AddHook("catchCold", function(delta, player)
     if not on("cold") then return nil end
-    return delta * resistance(player, true, true) * frequency()
+    return delta * resistance(player, true, true, "cold") * frequency()
 end)
 
 -- eating -----------------------------------------------------------------------

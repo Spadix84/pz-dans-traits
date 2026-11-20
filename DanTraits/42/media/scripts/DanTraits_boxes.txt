@@ -1,0 +1,498 @@
+/* Written by DansVanillaFixes/tools/gen_boxes.py. Do not edit: change the tool and run it again. */
+module DanTraits
+{
+    imports
+    {
+        Base,
+    }
+
+    item Box_Inhaler
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Rescue Inhalers,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_InsulinPen
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Insulin Pens,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_InsulinVial
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Insulin Vials,
+        Weight = 0.5,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_TestStrips
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Test Strips,
+        Weight = 0.5,
+        Icon = GenericMedicalParcel2,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Green,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_IronPills
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Iron Pills,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Multivitamins
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Multivitamins,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Metformin
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Metformin,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_NicotineGum
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Nicotine Gum,
+        Weight = 0.5,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Allopurinol
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Allopurinol,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Colchicine
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Colchicine,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Levothyroxine
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Levothyroxine,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Antihistamines
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Antihistamines,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_BismuthLiquid
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Pink Stomach Relief,
+        Weight = 3.1,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Dimenhydrinate
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Motion Sickness Tablets,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Promethazine
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Promethazine,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_NightColdLiquid
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Night-Time Cold and Flu Liquid,
+        Weight = 3.1,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_DayColdCapsules
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Daytime Cold and Flu Capsules,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_CoughSyrup
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of DM Cough Syrup,
+        Weight = 3.1,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Anticonvulsants
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Anticonvulsants,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Diazepam
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Diazepam,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Sumatriptan
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Sumatriptan,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Cyclobenzaprine
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Cyclobenzaprine,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_AdrenalineInjector
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Adrenaline Auto-Injectors,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Nitroglycerin
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Nitroglycerin,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Sunblock
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Sun Block,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel2,
+        WorldStaticModel = MedicalParcel_Green,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Prednisone
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Prednisone,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Baclofen
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Baclofen,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_Amantadine
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Amantadine,
+        Weight = 2.0,
+        Icon = GenericMedicalParcel1,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Red,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_ClottingPowder
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Clotting Powder,
+        Weight = 1.0,
+        Icon = GenericMedicalParcel2,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Green,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    item Box_InsulinSyringe
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:normal,
+        DisplayName = Box of Insulin Syringes,
+        Weight = 0.1,
+        Icon = GenericMedicalParcel2,
+        Medical = true,
+        WorldStaticModel = MedicalParcel_Green,
+        Tags = base:ignorezombiedensity,
+        DoubleClickRecipe = DanTraitsUnpackMedBox,
+    }
+
+    craftRecipe DanTraitsPackMedBox
+    {
+        timedAction = PackingBox_Small,
+        time = 25,
+        OnTest = RecipeCodeOnTest.genericPacking,
+        OnCreate = RecipeCodeOnCreate.placeInBox,
+        Tags = InHandCraft;Packing,
+        category = Packing,
+        inputs
+        {
+            item 12 [DanTraits.Inhaler;DanTraits.InsulinPen;DanTraits.InsulinVial;DanTraits.TestStrips;DanTraits.IronPills;DanTraits.Multivitamins;DanTraits.Metformin;DanTraits.NicotineGum;DanTraits.Allopurinol;DanTraits.Colchicine;DanTraits.Levothyroxine;DanTraits.Antihistamines;DanTraits.BismuthLiquid;DanTraits.Dimenhydrinate;DanTraits.Promethazine;DanTraits.NightColdLiquid;DanTraits.DayColdCapsules;DanTraits.CoughSyrup;DanTraits.Anticonvulsants;DanTraits.Diazepam;DanTraits.Sumatriptan;DanTraits.Cyclobenzaprine;DanTraits.AdrenalineInjector;DanTraits.Nitroglycerin;DanTraits.Sunblock;DanTraits.Prednisone;DanTraits.Baclofen;DanTraits.Amantadine;DanTraits.ClottingPowder;DanTraits.InsulinSyringe] mappers[itemType] flags[IsFull;AllowFavorite;InheritFavorite;IsExclusive;ItemCount],
+        }
+        outputs
+        {
+            item 1 mapper:itemType,
+        }
+        itemMapper itemType
+        {
+            DanTraits.Box_Inhaler = DanTraits.Inhaler,
+            DanTraits.Box_InsulinPen = DanTraits.InsulinPen,
+            DanTraits.Box_InsulinVial = DanTraits.InsulinVial,
+            DanTraits.Box_TestStrips = DanTraits.TestStrips,
+            DanTraits.Box_IronPills = DanTraits.IronPills,
+            DanTraits.Box_Multivitamins = DanTraits.Multivitamins,
+            DanTraits.Box_Metformin = DanTraits.Metformin,
+            DanTraits.Box_NicotineGum = DanTraits.NicotineGum,
+            DanTraits.Box_Allopurinol = DanTraits.Allopurinol,
+            DanTraits.Box_Colchicine = DanTraits.Colchicine,
+            DanTraits.Box_Levothyroxine = DanTraits.Levothyroxine,
+            DanTraits.Box_Antihistamines = DanTraits.Antihistamines,
+            DanTraits.Box_BismuthLiquid = DanTraits.BismuthLiquid,
+            DanTraits.Box_Dimenhydrinate = DanTraits.Dimenhydrinate,
+            DanTraits.Box_Promethazine = DanTraits.Promethazine,
+            DanTraits.Box_NightColdLiquid = DanTraits.NightColdLiquid,
+            DanTraits.Box_DayColdCapsules = DanTraits.DayColdCapsules,
+            DanTraits.Box_CoughSyrup = DanTraits.CoughSyrup,
+            DanTraits.Box_Anticonvulsants = DanTraits.Anticonvulsants,
+            DanTraits.Box_Diazepam = DanTraits.Diazepam,
+            DanTraits.Box_Sumatriptan = DanTraits.Sumatriptan,
+            DanTraits.Box_Cyclobenzaprine = DanTraits.Cyclobenzaprine,
+            DanTraits.Box_AdrenalineInjector = DanTraits.AdrenalineInjector,
+            DanTraits.Box_Nitroglycerin = DanTraits.Nitroglycerin,
+            DanTraits.Box_Sunblock = DanTraits.Sunblock,
+            DanTraits.Box_Prednisone = DanTraits.Prednisone,
+            DanTraits.Box_Baclofen = DanTraits.Baclofen,
+            DanTraits.Box_Amantadine = DanTraits.Amantadine,
+            DanTraits.Box_ClottingPowder = DanTraits.ClottingPowder,
+            DanTraits.Box_InsulinSyringe = DanTraits.InsulinSyringe,
+        }
+    }
+
+    craftRecipe DanTraitsUnpackMedBox
+    {
+        timedAction = UnPackBox_Small,
+        time = 15,
+        OnCreate = DanTraits_UnpackMedBox,
+        Tags = InHandCraft;Packing;CanBeDoneInDark,
+        category = Packing,
+        inputs
+        {
+            item 1 [DanTraits.Box_Inhaler;DanTraits.Box_InsulinPen;DanTraits.Box_InsulinVial;DanTraits.Box_TestStrips;DanTraits.Box_IronPills;DanTraits.Box_Multivitamins;DanTraits.Box_Metformin;DanTraits.Box_NicotineGum;DanTraits.Box_Allopurinol;DanTraits.Box_Colchicine;DanTraits.Box_Levothyroxine;DanTraits.Box_Antihistamines;DanTraits.Box_BismuthLiquid;DanTraits.Box_Dimenhydrinate;DanTraits.Box_Promethazine;DanTraits.Box_NightColdLiquid;DanTraits.Box_DayColdCapsules;DanTraits.Box_CoughSyrup;DanTraits.Box_Anticonvulsants;DanTraits.Box_Diazepam;DanTraits.Box_Sumatriptan;DanTraits.Box_Cyclobenzaprine;DanTraits.Box_AdrenalineInjector;DanTraits.Box_Nitroglycerin;DanTraits.Box_Sunblock;DanTraits.Box_Prednisone;DanTraits.Box_Baclofen;DanTraits.Box_Amantadine;DanTraits.Box_ClottingPowder;DanTraits.Box_InsulinSyringe] mappers[itemType] flags[AllowFavorite;InheritFavorite],
+        }
+        outputs
+        {
+            item 12 mapper:itemType,
+        }
+        itemMapper itemType
+        {
+            DanTraits.Inhaler = DanTraits.Box_Inhaler,
+            DanTraits.InsulinPen = DanTraits.Box_InsulinPen,
+            DanTraits.InsulinVial = DanTraits.Box_InsulinVial,
+            DanTraits.TestStrips = DanTraits.Box_TestStrips,
+            DanTraits.IronPills = DanTraits.Box_IronPills,
+            DanTraits.Multivitamins = DanTraits.Box_Multivitamins,
+            DanTraits.Metformin = DanTraits.Box_Metformin,
+            DanTraits.NicotineGum = DanTraits.Box_NicotineGum,
+            DanTraits.Allopurinol = DanTraits.Box_Allopurinol,
+            DanTraits.Colchicine = DanTraits.Box_Colchicine,
+            DanTraits.Levothyroxine = DanTraits.Box_Levothyroxine,
+            DanTraits.Antihistamines = DanTraits.Box_Antihistamines,
+            DanTraits.BismuthLiquid = DanTraits.Box_BismuthLiquid,
+            DanTraits.Dimenhydrinate = DanTraits.Box_Dimenhydrinate,
+            DanTraits.Promethazine = DanTraits.Box_Promethazine,
+            DanTraits.NightColdLiquid = DanTraits.Box_NightColdLiquid,
+            DanTraits.DayColdCapsules = DanTraits.Box_DayColdCapsules,
+            DanTraits.CoughSyrup = DanTraits.Box_CoughSyrup,
+            DanTraits.Anticonvulsants = DanTraits.Box_Anticonvulsants,
+            DanTraits.Diazepam = DanTraits.Box_Diazepam,
+            DanTraits.Sumatriptan = DanTraits.Box_Sumatriptan,
+            DanTraits.Cyclobenzaprine = DanTraits.Box_Cyclobenzaprine,
+            DanTraits.AdrenalineInjector = DanTraits.Box_AdrenalineInjector,
+            DanTraits.Nitroglycerin = DanTraits.Box_Nitroglycerin,
+            DanTraits.Sunblock = DanTraits.Box_Sunblock,
+            DanTraits.Prednisone = DanTraits.Box_Prednisone,
+            DanTraits.Baclofen = DanTraits.Box_Baclofen,
+            DanTraits.Amantadine = DanTraits.Box_Amantadine,
+            DanTraits.ClottingPowder = DanTraits.Box_ClottingPowder,
+            DanTraits.InsulinSyringe = DanTraits.Box_InsulinSyringe,
+        }
+    }
+}

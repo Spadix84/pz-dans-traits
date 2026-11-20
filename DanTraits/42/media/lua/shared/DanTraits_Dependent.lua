@@ -216,7 +216,8 @@ local function updateDependent(player, d)
     if drinking then
         -- the habitGain hook (Age: the young get hooked faster) scales the gain and the day's cap alike
         local habitK = tonumber(DanTraits_RunHooks("habitGain", 1, player)) or 1
-        local gain = math.min(intox * TICK_H / ALC_BUILD_H * habitK, ALC_DAY_CAP * habitK - (d.alcDayGain or 0))
+        -- x the sober pace: a drunk that lasts longer (SoberHours) builds no more habit per drink
+        local gain = math.min(intox * TICK_H / ALC_BUILD_H * habitK * DanTraits_SoberPace(), ALC_DAY_CAP * habitK - (d.alcDayGain or 0))
         if gain > 0 then
             meter = math.min(1, meter + gain)
             d.alcDayGain = (d.alcDayGain or 0) + gain

@@ -47,5 +47,9 @@
     "ContextMenu_DanTraits_FitWorkOut": "Work Out",
     "ContextMenu_DanTraits_HwbApply": "Hold on sore muscles",
     "ContextMenu_DanTraits_HwbGroup": "%1 (%2)",
-    "ContextMenu_DanTraits_UseAdrenaline": "Inject adrenaline"
+    "ContextMenu_DanTraits_UseAdrenaline": "Inject adrenaline",
+    "ContextMenu_DanTraits_Practice": "First Aid Practice",
+    "ContextMenu_DanTraits_Practice_stitch": "Practise Stitching",
+    "ContextMenu_DanTraits_Practice_dissect": "Dissect",
+    "ContextMenu_DanTraits_Study": "Study (First Aid)"
 }

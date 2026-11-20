@@ -133,7 +133,7 @@ local function updateGoutMinute(player, d)
     local stats = player:getStats()
     -- the meter: drink, thirst and dieting raise it, time and water lower it
     local rise = 0
-    pcall(function() rise = rise + GT_DRINK * fraction(stats, CharacterStat.INTOXICATION) end)
+    pcall(function() rise = rise + GT_DRINK * DanTraits_SoberPace() * fraction(stats, CharacterStat.INTOXICATION) end)   -- the pace: a longer drunk, the same drink
     pcall(function() if fraction(stats, CharacterStat.THIRST) >= GT_THIRST_FROM then rise = rise + GT_THIRST end end)
     if d.ckDiet == "cut" then rise = rise + GT_CUT end
     if rise > 0 then moveUrate(player, d, rise) end

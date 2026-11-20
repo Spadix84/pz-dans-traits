@@ -36,7 +36,7 @@
 --                     ST.CIG_CAP); an Alcoholic's drink and a Smoker's cigarette a quarter
 -- A fever halves what calm hours and sleep take off. Combat strain (kills,
 -- panic, wounds, knockdowns) is x0.6 for the Desensitized. The first week
--- counts half (sandbox StrainEarlyDays for how long, StrainEarlyRate for how much).
+-- counts three quarters (sandbox StrainEarlyDays for how long, StrainEarlyRate for how much).
 -- Hardened (2026-10-27, from a Workshop comment): you get used to it. Combat
 -- strain falls with the character's lifetime kills (up to ST.HARDEN_KILL_CUT
 -- off at ST.HARDEN_KILLS) and the days survived (up to ST.HARDEN_DAY_CUT off at
@@ -102,8 +102,8 @@ local function strainOn() return DanTraits_SandboxOn("StrainEnabled") end
 
 local ST = {
     -- fills
-    KILL = 0.1,              -- a melee kill...
-    KILL_RAMP = 100,         -- ...x (1 + kills since the last night / this)
+    KILL = 0.2,              -- a melee kill... (0.1 until 2026-11-16: a 70-kill day never outran the evening)
+    KILL_RAMP = 150,         -- ...x (1 + kills since the last night / this) (100 until 2026-11-16)
     VEHICLE = 1 / 3,         -- a kill from a vehicle counts this share of one (cost and count)
     NEAR_TILES = 3,          -- a kill this close counts in full (melee, a spear's reach)...
     FAR_TILES = 12,          -- ...falling to this share at this far and beyond (cost and count)
@@ -123,7 +123,7 @@ local ST = {
     NIC = 0.1,               -- an hour awake at full nicotine withdrawal
     HANGOVER = 2,
     -- drains
-    CALM = 0.375,            -- an hour awake...
+    CALM = 0.25,             -- an hour awake... (0.375 until 2026-11-16)
     CALM_AFTER_H = 2,        -- ...this long after the last fight
     SICK_REST = 0.5,         -- calm hours and sleep x this with a fever
     SLEEP_BED = 4,           -- a night x its quality
@@ -277,7 +277,7 @@ function DanTraits_StrainAdd(player, source, amount, combat)
     local d = DanTraits_Data(player)
     newDay(d)
     local k = DanTraits_SandboxNum("StrainGain", 100) / 100
-    if early(player) then k = k * DanTraits_SandboxNum("StrainEarlyRate", 50) / 100 end
+    if early(player) then k = k * DanTraits_SandboxNum("StrainEarlyRate", 75) / 100 end
     if hasTrait(player, "levelheaded") then k = k * ST.LEVEL_HEADED end
     if hasTrait(player, "highlystrung") then k = k * ST.HIGHLY_STRUNG end
     if combat then

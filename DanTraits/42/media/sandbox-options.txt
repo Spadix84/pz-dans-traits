@@ -84,6 +84,18 @@ option DanTraits.MedSideEffectChance
 option DanTraits.MedReminderMoodle
 {type = boolean, default = true, page = DanTraitsHealth, translation = DanTraitsMedReminderMoodle,}
 
+option DanTraits.MedOffLabel
+{type = boolean, default = true, page = DanTraitsHealth, translation = DanTraitsMedOffLabel,}
+
+option DanTraits.MedMix
+{type = boolean, default = true, page = DanTraitsHealth, translation = DanTraitsMedMix,}
+
+option DanTraits.FirstAidPractice
+{type = boolean, default = true, page = DanTraitsHealth, translation = DanTraitsFirstAidPractice,}
+
+option DanTraits.Nourishment
+{type = boolean, default = true, page = DanTraitsHealth, translation = DanTraitsNourishment,}
+
 option DanTraits.MSSpoons
 {type = integer, min = 0, max = 24, default = 12, page = DanTraitsHealth, translation = DanTraitsMSSpoons,}
 
@@ -124,7 +136,7 @@ option DanTraits.StrainEarlyDays
 {type = integer, min = 0, max = 60, default = 7, page = DanTraitsLife, translation = DanTraitsStrainEarlyDays,}
 
 option DanTraits.StrainEarlyRate
-{type = integer, min = 0, max = 100, default = 50, page = DanTraitsLife, translation = DanTraitsStrainEarlyRate,}
+{type = integer, min = 0, max = 100, default = 75, page = DanTraitsLife, translation = DanTraitsStrainEarlyRate,}
 
 option DanTraits.StrainBreakdown
 {type = boolean, default = true, page = DanTraitsLife, translation = DanTraitsStrainBreakdown,}
@@ -146,6 +158,9 @@ option DanTraits.HangoverEnabled
 
 option DanTraits.DrinkReliefEnabled
 {type = boolean, default = true, page = DanTraitsLife, translation = DanTraitsDrinkReliefEnabled,}
+
+option DanTraits.SoberHours
+{type = integer, min = 0, max = 24, default = 8, page = DanTraitsLife, translation = DanTraitsSoberHours,}
 
 option DanTraits.AngerEffects
 {type = boolean, default = true, page = DanTraitsLife, translation = DanTraitsAngerEffects,}

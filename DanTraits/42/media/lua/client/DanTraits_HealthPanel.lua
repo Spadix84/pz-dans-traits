@@ -63,7 +63,11 @@
 -- due, red once it has worn off, or "No daily medication to take". The button
 -- is on your own panel only (another player's mod data is not sent to the
 -- doctor, so their panel never gets it); it toggles the window, which sizes
--- itself to its lines each frame and closes with the X.
+-- itself to its lines each frame and closes with the X. Under the schedule
+-- it has what the character knows (DanTraits_MedInfo.lua's
+-- DanTraits_MedInfoWindow): what is in the body now and whether something is
+-- clashing, the notes on every medicine carried (the tooltip's lines), and
+-- the combinations they know.
 require "XpSystem/ISUI/ISHealthPanel"
 require "ISUI/ISCollapsableWindow"
 require "ISUI/ISButton"
@@ -78,6 +82,7 @@ local HP_GAP           = 4       -- px under each section above the body part li
 local HP_INDENT        = 8       -- px a list section's lines sit in from its header
 local HP_MED_PAD       = 10      -- px around the medication window's text
 local HP_MED_MIN_W     = 220     -- the medication window is at least this wide
+local HP_MED_NOTES_MS  = 1000    -- the window's notes are worked out this often
 local HP_MED_ICON      = "Item_PillsBetablocker"   -- the button's icon: a pill bottle, as the inventory draws one
 local HP_MED_ICON_PAD  = 3       -- px between the icon and the button's edge
 local HP_BLEED_SLOW    = 0.001   -- blood volume a minute: bleeding slowly under this (6% an hour)...
@@ -509,6 +514,20 @@ function DanTraitsMedWindow:render()
         draw(l.name or l[1], 0, { 1, 1, 1 })
         if l.detail then draw(l.detail, HP_INDENT, l[2]) end
     end
+    -- the rest of the page (DanTraits_MedInfo.lua): what is in the body, the
+    -- notes on what is carried, the combinations known. Worked out once a
+    -- second (it walks the inventory), drawn every frame.
+    local now = getTimestampMs()
+    if not self.notes or now - (self.notesAt or 0) >= HP_MED_NOTES_MS then
+        self.notes, self.notesAt = {}, now
+        if DanTraits_MedInfoWindow then
+            DanTraits_Guard("med notes", function() self.notes = DanTraits_MedInfoWindow(self.character) end)
+        end
+    end
+    for _, l in ipairs(self.notes) do
+        if l[3] == 0 then y = y + HP_GAP end
+        draw(l[1], HP_INDENT * l[3], l[2])
+    end
     self:setWidth(math.max(HP_MED_MIN_W, widest + HP_MED_PAD * 2))
     self:setHeight(y + HP_MED_PAD)
 end
@@ -598,6 +617,35 @@ local function strainLines(patient)
 end
 DanTraits_HealthStrainLines = strainLines
 
+-- nourishment (DanTraits_Nourishment.lua), your own: under First Aid 3 only
+-- that you are eating badly (or well); from 3 what is short; from 6 each of
+-- the three as a share of what the body needs. Nothing to say: no section.
+local HP_DIET_SAY, HP_DIET_BAD = 0.25, 0.75   -- a lack is named from here, and is red from here
+local function dietLines(patient, level)
+    local s = DanTraits_NourishState and DanTraits_NourishState(patient)
+    if not s then return {} end
+    local function colour(lack) return (lack >= HP_DIET_BAD and RED) or (lack >= HP_DIET_SAY and ORANGE) or GREY end
+    if level >= HP_DETAIL then
+        local function pct(key, value, lack)
+            return { getText("UI_DanTraits_health_" .. key, tostring(math.floor(value * 100 + 0.5))), s.well and GREEN or colour(lack) }
+        end
+        return { pct("DietProducePct", s.produce, s.lackProduce), pct("DietProteinPct", s.protein, s.lackProtein),
+                 pct("DietVarietyPct", s.variety, s.lackVariety) }
+    end
+    if level < HP_VAGUE_BELOW then
+        if s.level > 0 then return { { t("DietPoor"), colour(s.lack) } } end
+        if s.level < 0 then return { { t("DietWell"), GREEN } } end
+        return {}
+    end
+    local out = {}
+    if s.lackProduce >= HP_DIET_SAY then out[#out + 1] = { t("DietProduce"), colour(s.lackProduce) } end
+    if s.lackProtein >= HP_DIET_SAY then out[#out + 1] = { t("DietProtein"), colour(s.lackProtein) } end
+    if s.lackVariety >= HP_DIET_SAY then out[#out + 1] = { t("DietVariety"), ORANGE } end
+    if #out == 0 and s.well then out[1] = { t("DietWell"), GREEN } end
+    return out
+end
+DanTraits_HealthDietLines = dietLines
+
 local function wrapRender()
     if not ISHealthPanel or not ISHealthPanel.render then return end
     if ISHealthPanel.render == ISHealthPanel.DanTraitsRender then return end
@@ -630,6 +678,8 @@ local function wrapRender()
         if #ill > 0 then sections[#sections + 1] = { t("IllnessHeader"), ill, true } end
         local strain = here and strainLines(patient) or {}
         if #strain > 0 then sections[#sections + 1] = { t("StrainHeader"), strain, true } end
+        local diet = here and dietLines(patient, level) or {}
+        if #diet > 0 then sections[#sections + 1] = { t("DietHeader"), diet, true } end
         -- the band, and the want that is up (DanTraits_AgeWants.lua): your own panel only
         if here and DanTraits_AgeWantsLines then
             local okA, bandKey, wantKey = pcall(DanTraits_AgeWantsLines, patient)

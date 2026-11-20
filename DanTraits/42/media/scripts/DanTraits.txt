@@ -1319,6 +1319,25 @@ module DanTraits {
         WorldStaticModel = PillBottleGround,
     }
 
+    /* Multivitamins (2026-11-19): the game's own vitamin bottle became caffeine
+       pills, so Nourishment (media/lua/shared/DanTraits_Nourishment.lua) has
+       its own. One a day counts as most of a day's fruit and vegetables. On
+       the medication list (DanTraits_Meds.lua) as a supplement, like iron. */
+    item Multivitamins
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:drainable,
+        DisplayName = Multivitamins,
+        Weight = 0.2,
+        Icon = Multivitamins,
+        Medical = true,
+        Tooltip = Tooltip_DanTraits_Multivitamins,
+        UseDelta = 0.0333,
+        UseWhileEquipped = false,
+        StaticModel = PillBottle,
+        WorldStaticModel = PillBottleGround,
+    }
+
     item Metformin
     {
         DisplayCategory = FirstAid,
@@ -1717,7 +1736,7 @@ module DanTraits {
        (AcceptItemFunction.DanPillCaddy). Hangs on a small belt slot like a
        canteen (AttachmentType Walkie) and has its own inventory tab while it
        is on you. Capacity 1, 2 when Organized. DanTraits_PillCaddy.lua.
-       The pill bottle models stand in until it has its own. */
+       Its model is art/pillcaddy's (scripts/DanTraits_models.txt). */
     item PillCaddy
     {
         DisplayCategory = Container,
@@ -1733,8 +1752,8 @@ module DanTraits {
         CloseSound = CloseSmallMetalBox,
         OpenSound = OpenSmallMetalBox,
         PutInSound = StoreItemSmallMetalBox,
-        StaticModel = PillBottle,
-        WorldStaticModel = PillBottleGround,
+        StaticModel = DanTraits_PillCaddy,
+        WorldStaticModel = DanTraits_PillCaddyGround,
     }
 
     /* Living With Type 1: a magazine on insulin and carbohydrate counting.
@@ -1777,6 +1796,24 @@ module DanTraits {
         StaticModel = Magazine,
         WorldStaticModel = MagazineGround,
         Tags = base:magazine,
+    }
+
+    /* The Pharmacist's Handbook: a desk reference. Not literature the game or
+       the reading system knows: it is studied a sitting at a time from its own
+       menu option, for First Aid experience and for the combinations of
+       medicines that must not be mixed
+       (media/lua/shared/DanTraits_FirstAid.lua, DanTraits_MedMix.lua).
+       Pharmacies, medical offices and the medical shelves. */
+    item PharmacyHandbook
+    {
+        DisplayCategory = Literature,
+        ItemType = base:normal,
+        DisplayName = Pharmacist's Handbook,
+        Weight = 0.8,
+        Icon = PharmacyHandbook,
+        Tooltip = Tooltip_DanTraits_PharmacyHandbook,
+        StaticModel = Book,
+        WorldStaticModel = BookClosedGround,
     }
 
     /* Fitness magazines (media/lua/shared/DanTraits_Fitness*.lua;

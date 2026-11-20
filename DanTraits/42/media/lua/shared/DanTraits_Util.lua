@@ -25,6 +25,12 @@
 --                                          is 0..100), 0 on failure
 --   DanTraits_Intoxication(player)         intoxication as 0..1, 0 on failure
 --   DanTraits_IsTipsy(player [, plus])     intoxication over the tipsy line (plus a margin, 0..1)
+--   DanTraits_SOBER                        sobering up: hours (a full meter's game hours, the
+--                                          SoberHours default), rate and vanillaHours (the game's)
+--   DanTraits_SoberHours()                 the SoberHours sandbox option; 0 is the game's rate
+--   DanTraits_SoberPace()                  x on a drink's per-minute costs (hangover load, habit,
+--                                          urate, sugar drop, MDD severity) so a slower sober-up
+--                                          does not make a drink dearer
 --   DanTraits_WorldHours()                 the world's age in game hours (getWorldAgeHours), 0 on failure
 --   DanTraits_DayIndex()                   the calendar day as an integer, midnight to midnight
 --                                          (world age less the time of day, so a character
@@ -165,6 +171,18 @@ DanTraits_DRINK = { any = 0.01, tipsy = 0.05, buzz = 0.20, sober = 0.05 }
 -- own lines, used when the moodle cannot be read; Dependent's "a drink" is
 -- level 1 rising to level 2)
 DanTraits_DRUNK_LEVELS = { 0.10, 0.30, 0.50, 0.70 }
+-- Sobering up. The game takes a flat 0.0042 (rate) off intoxication (0..100)
+-- each tick of real time (BodyDamage.Update: drunkReductionValue x
+-- GameTime.getMultiplier, which is 0.8 a tick at 60 ticks a second), so a full
+-- meter is gone in about eight real minutes: 3.3 game hours on a one-hour day
+-- (vanillaHours), half that on a two-hour one. DanTraits_Alcohol.lua sets the
+-- game's rate so a full meter takes the SoberHours sandbox option in game hours
+-- on any day length (hours is its default; 0 leaves the game's rate alone).
+-- What a drink costs by the minute (hangover load, the habit, urate, a
+-- diabetic's sugar drop, a depressive's severity) was tuned to the game's pace,
+-- so those multiply by DanTraits_SoberPace(): a drink stays as dear as it was,
+-- however long it lasts. What it gives (mood, pain, panic) is not scaled.
+DanTraits_SOBER = { hours = 8, rate = 0.0042, vanillaHours = 100 / (0.0042 * 120 * 60) }
 -- the night: Sleep reads the light (dark and bright are light levels; the
 -- midpoint, 0.425, is about vanilla's reading threshold) and scores it
 -- (qualityDark added after a dark night, qualityBright taken off after a lit
@@ -209,6 +227,18 @@ end
 -- cannot be read
 function DanTraits_IsTipsy(player, plus)
     return DanTraits_Intoxication(player) > DanTraits_DRINK.tipsy + (plus or 0)
+end
+
+-- game hours a full Drunk meter takes to clear (sandbox SoberHours); 0: the game's own rate
+function DanTraits_SoberHours()
+    return math.max(0, DanTraits_SandboxNum("SoberHours", DanTraits_SOBER.hours) or 0)
+end
+
+-- x on a drink's per-minute costs: the game's sober-up time over ours (1 at the game's rate)
+function DanTraits_SoberPace()
+    local hours = DanTraits_SoberHours()
+    if hours <= 0 then return 1 end
+    return DanTraits_SOBER.vanillaHours / hours
 end
 
 -- The clock -----------------------------------------------------------------------

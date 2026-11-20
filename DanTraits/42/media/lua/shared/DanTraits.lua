@@ -737,6 +737,8 @@ end
 --           24  Concussion
 --           25  FearOfBlood (reads bloodLossMin)
 --           30  Meds (the levels every medicated system reads this minute)
+--           31  MedsOff (the weight a drug moves, once Meds has set each drug's strength)
+--           32  MedMix (the medicines that clash: each rule's strength and what it does this minute)
 --           35  Adrenaline (the rush, the crash and its heart risk, before Heart reads them)
 --           39  Spoons (the energy budget MS spends; reads the night Vitality scored)
 --           40  ADHD, AgeTraits, Alcohol, Anemia, Anger, Arthritis, Asthma, Brittle, Caffeine, CarpalTunnel, Cooking, Dehydration, Diabetes,
@@ -751,6 +753,7 @@ end
 --           44  SpiffBoy (the hours on each cartridge; puts the console away asleep)
 --           45  Strain (reads the fever, withdrawal, the Good Meal, Pumped, fresh
 --               clothes and the hangover the systems above left; its unhappiness floors)
+--           46  Nourishment (the week's food kinds scored; its mood floor and tiredness)
 --           50  AgeWants (what each age wants: the cell, the slow morning, the routine's day; reads Home from 11)
 --           60  Hunted (the horde, the house's call, the helicopter, the dawn packs), Relaxant (baclofen's clock),
 --               Swarmed (the start cell's survey and fill, once)

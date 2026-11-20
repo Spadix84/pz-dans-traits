@@ -51,6 +51,8 @@ end
 DanTraits_Wrap(ISToolTipInv, "render", "insulin-info", function(original, self, ...)
     original(self, ...)
     if not self.item or (ISContextMenu.instance and ISContextMenu.instance.visibleCheck) then return end
+    -- another mod's tooltip for something that is not an inventory item: no lines
+    if not instanceof(self.item, "InventoryItem") then return end
     if not DanTraits_DiaFoodLines then return end
     local lines = linesFor(tooltipPlayer(self), self.item)
     if lines and #lines > 0 then pcall(drawLines, self, lines) end

@@ -318,3 +318,133 @@ function DanTraits_FoodTags(item)
         return v
     end })
 end
+
+-- Food kinds ------------------------------------------------------------------------
+-- What a food counts as for Nourishment (DanTraits_Nourishment.lua): which of
+-- seven kinds it is, and for an evolved dish what went into it.
+--   fruit   veg   meat   fish   eggdairy (eggs, cheese, milk, yoghurt)
+--   legume (beans, lentils, tofu, nuts, seeds)   grain (bread, pasta, rice, oats)
+--   DanTraits_FoodKinds(item)  { kind = share }, the shares adding up to 1 (an
+--                              empty table for a food that is none of them)
+-- By name (KIND_WORDS, a word in the lowercase type; KIND_SAFE cancels a kind
+-- for a name it would wrongly catch) and by the game's food type (KIND_TYPES).
+-- Meat and eggs come from the tags above; a fish is not also meat. An evolved
+-- dish counts what it is made on (a sandwich's bread, a rice bowl's rice) and
+-- each ingredient once, by name, and shares itself equally among them: a stew
+-- of two vegetables and a meat is two thirds veg, one third meat. Junk
+-- (sweets, crisps, cake, by the junk tag) and rotten food count as nothing:
+-- a carrot cake is not a vegetable; jerky is the one junk that still counts
+-- (it is meat). Herbs and seasonings are not counted.
+local KIND_WORDS = {
+    veg = { "carrot", "cabbage", "potato", "tomato", "onion", "broccoli", "lettuce", "greenpea", "peas", "bellpepper", "leek",
+            "radish", "eggplant", "zucchini", "cucumber", "spinach", "kale", "turnip", "cauliflower", "squash", "pumpkin",
+            "mushroom", "avocado", "daikon", "sugarbeet", "sprout", "olive", "pickle", "seaweed", "salad", "vegetable", "corn",
+            "guacamole", "salsa", "dandelion", "nettle", "fries", "tatodots" },
+    fruit = { "apple", "banana", "berr", "cherr", "grape", "lemon", "lime", "mango", "orange", "peach", "pear", "melon",
+              "apricot", "plantain", "rosehip", "fruit", "raisin" },
+    fish = { "fish", "salmon", "trout", "tuna", "sardine", "shrimp", "crab", "lobster", "oyster", "squid", "bass", "perch",
+             "pike", "crappie", "walleye", "sauger", "muskellunge", "aligatorgar", "freshwaterdrum", "bluegill", "mussel",
+             "sushi", "maki", "cannedroe" },
+    eggdairy = { "cheese", "milk", "yogurt", "yoghurt", "omelet" },
+    legume = { "bean", "lentil", "chickpea", "splitpea", "edamame", "tofu", "peanut", "acorn", "sunflowerseed", "pumpkinseed",
+               "flaxseed", "seedpaste" },
+    grain = { "rice", "oat", "cereal", "tortilla", "taco", "cornbread", "cornmeal", "barley", "rye", "onigiri", "granola",
+              "perogi", "springroll" },
+    meat = { "brain" },   -- the rest of the flesh is the meat tag's
+}
+
+-- a word in the name that cancels a kind (never the others)
+local KIND_SAFE = {
+    corndog = { veg = true }, cornedbeef = { veg = true }, acorn = { veg = true }, popcorn = { veg = true },
+    cornbread = { veg = true }, cornflour = { veg = true }, fruitsalad = { veg = true }, splitpea = { veg = true },
+    pumpkinseed = { veg = true }, grapeleaves = { fruit = true }, crabapple = { fish = true },
+    jellybean = { legume = true }, coffeebean = { legume = true }, vinegar = { grain = true },
+    seed = { veg = true, grain = true },   -- a packet of carrot seeds is not a carrot, nor seed barley bread
+    sheaf = { grain = true }, cornmeal = { veg = true }, chickpea = { veg = true },
+    oilolive = { veg = true }, oilvegetable = { veg = true },
+    lemongrass = { fruit = true }, jam = { fruit = true }, lemonbar = { fruit = true },
+    dung = { meat = true }, feather = { meat = true }, buns = { meat = true },
+}
+
+-- the game's food type, whole lowercase name
+local KIND_TYPES = {
+    vegetables = "veg", vegetable = "veg", greens = "veg", mushroom = "veg", hotpepper = "veg",
+    fruits = "fruit", berry = "fruit", citrus = "fruit",
+    fish = "fish", seafood = "fish", roe = "fish",
+    meat = "meat", beef = "meat", poultry = "meat", game = "meat", venison = "meat", insect = "meat", sausage = "meat",
+    bacon = "meat", pork = "meat", rabbit = "meat", chicken = "meat", dogfood = "meat", catfood = "meat", stock = "meat",
+    egg = "eggdairy", cheese = "eggdairy", milk = "eggdairy",
+    bean = "legume", nut = "legume", seed = "legume",
+    rice = "grain", bread = "grain", pasta = "grain",
+}
+
+DanTraits_FOOD_KINDS = { "fruit", "veg", "meat", "fish", "eggdairy", "legume", "grain" }
+
+local kindMemo = {}   -- lowercase name -> { kind = true }
+
+-- the kinds a name earns (meat, eggs and wheat from the name tags above)
+local function kindsForName(name)
+    local hit = kindMemo[name]
+    if hit then return hit end
+    hit = {}
+    for kind, words in pairs(KIND_WORDS) do
+        for _, word in ipairs(words) do
+            if string.find(name, word, 1, true) then hit[kind] = true break end
+        end
+    end
+    local tags = tagsForName(name)
+    if tags.egg then hit.eggdairy = true end
+    if tags.wheat then hit.grain = true end
+    if tags.meat and not hit.fish then hit.meat = true end
+    for word, kinds in pairs(KIND_SAFE) do
+        if string.find(name, word, 1, true) then
+            for kind in pairs(kinds) do hit[kind] = nil end
+        end
+    end
+    if hit.fish then hit.meat = nil end
+    kindMemo[name] = hit
+    return hit
+end
+
+-- a safe word in the name cancels this kind
+local function safeFor(name, kind)
+    for word, kinds in pairs(KIND_SAFE) do
+        if kinds[kind] and string.find(name, word, 1, true) then return true end
+    end
+    return false
+end
+
+function DanTraits_FoodKinds(item)
+    local out = {}
+    local tags = DanTraits_FoodTags(item)
+    local name = ""
+    pcall(function() name = string.lower(tostring(item:getType() or "")) end)
+    if tags.rotten or (tags.junk and not string.find(name, "jerky", 1, true)) then return out end
+    local counts, total = {}, 0
+    local function count(kind)
+        counts[kind] = (counts[kind] or 0) + 1
+        total = total + 1
+    end
+    -- the item itself: its name, and its food type where the name says nothing of that kind
+    local own = {}
+    for kind in pairs(kindsForName(name)) do own[kind] = true end
+    local ft
+    pcall(function() ft = item:getFoodType() end)
+    local byType = ft ~= nil and KIND_TYPES[string.lower(tostring(ft))] or nil
+    -- (not the meat tag: that one also answers for a dish's ingredients, counted below)
+    if byType and not safeFor(name, byType) and not (byType == "veg" and own.legume) and not (byType == "meat" and own.fish) then
+        own[byType] = true
+    end
+    for _, kind in ipairs(DanTraits_FOOD_KINDS) do
+        if own[kind] then count(kind) end
+    end
+    -- and what went into it
+    forEachIngredient(item, function(short)
+        local kinds = kindsForName(short)
+        for _, kind in ipairs(DanTraits_FOOD_KINDS) do
+            if kinds[kind] then count(kind) end
+        end
+    end)
+    for kind, n in pairs(counts) do out[kind] = n / total end
+    return out
+end

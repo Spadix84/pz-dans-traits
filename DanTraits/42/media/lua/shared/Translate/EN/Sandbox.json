@@ -49,6 +49,8 @@
     "Sandbox_DanTraitsHangoverEnabled_tooltip": "Drinking past a buzz builds a hangover for the morning after: headache, low mood, thirst, tiredness, slower endurance recovery, and a worse night's sleep.<br>Off: no hangovers.",
     "Sandbox_DanTraitsDrinkReliefEnabled": "Drink Relief",
     "Sandbox_DanTraitsDrinkReliefEnabled_tooltip": "Drink eases pain and panic in proportion to how drunk you are, instead of one sip counting as a full dose of painkiller and beta blocker. Being drunk also drains unhappiness, stress and boredom, faster the drunker you are.<br>Off: vanilla, any drink is a full dose, and no mood lift from being drunk.",
+    "Sandbox_DanTraitsSoberHours": "Sobering Up (hours)",
+    "Sandbox_DanTraitsSoberHours_tooltip": "Game hours it takes a full Drunk meter to clear, on any day length. The game's own speed is about eight real minutes: 3.3 game hours on a one-hour day, less on longer days. Hangovers and the other costs of a drink follow how much you drank, not how long it lasts.<br>0: the game's own speed.",
     "Sandbox_DanTraitsSunburnEnabled": "Sunburn",
     "Sandbox_DanTraitsSunburnEnabled_tooltip": "Hours in the summer sun on bare skin burn it: a day of pain on each burnt part, and a worse night. Clothing, a hat, shade and sun block protect, and skin toughens with each burn.<br>Off: no sunburn.",
     "Sandbox_DanTraitsDehydrationEnabled": "Dehydration",
@@ -73,6 +75,8 @@
     "Sandbox_DanTraitsMedSideEffectChance_tooltip": "The chance in percent, on each day a medication is taken, that its mild side effect shows up for a few hours. Taking too many at once is always harmful.<br>0: no side effects.",
     "Sandbox_DanTraitsMedReminderMoodle": "Medication Reminder Moodle",
     "Sandbox_DanTraitsMedReminderMoodle_tooltip": "A character on a daily medication for one of their traits sees a Medication Due moodle when the next dose is due, and Missed Medication once it has worn off.<br>Off: no reminder. The Medication button on the health panel still shows when each was last taken.",
+    "Sandbox_DanTraitsMedOffLabel": "Medication Affects Everyone",
+    "Sandbox_DanTraitsMedOffLabel_tooltip": "Every medicine does what the drug really does to whoever takes it, condition or not. Beta blockers steady the hands; prednisone eases aches but, without a flare to treat, wears the body's defences down; levothyroxine in a healthy body runs it too fast; amantadine guards against the flu. Antidepressants no longer lift the mood of someone who is not depressed. Insulin and metformin can be taken by anyone, and diazepam taken daily becomes a habit. A medicine's tooltip says more as First Aid rises.<br>Off: a medicine only does what it is for, and insulin and metformin are for diabetics only.",
     "Sandbox_DanTraitsStartingMedication": "Starting Medication",
     "Sandbox_DanTraitsStartingMedication_tooltip": "Characters with a medical trait start with its medication: beta blockers (Heart Condition), anticonvulsants (Epilepsy), insulin pens or metformin (Diabetes), an inhaler (Asthma), baclofen and amantadine (Multiple Sclerosis), painkillers (Arthritis), and the last two tablets of a pack of sumatriptan (Migraines).<br>Off: they start with none and have to find it. Daily pills taken that morning still wear off over a few days.",
     "Sandbox_DanTraitsArthritisWeaponDrop": "Arthritis Drops Weapons",
@@ -151,7 +155,13 @@
     "Sandbox_DanTraitsStrainEarlyDays": "Burnout Grace Days",
     "Sandbox_DanTraitsStrainEarlyDays_tooltip": "For this many days after the character starts, burnout builds slower (Burnout During Grace): the supply rush before there is a home to rest in. 0: no grace period.",
     "Sandbox_DanTraitsStrainEarlyRate": "Burnout During Grace (%%)",
-    "Sandbox_DanTraitsStrainEarlyRate_tooltip": "How much burnout counts during the grace days, as a share of normal. 50: half. 0: none at all until the grace days are over. 100: no grace.",
+    "Sandbox_DanTraitsStrainEarlyRate_tooltip": "How much burnout counts during the grace days, as a share of normal. 75: three quarters. 0: none at all until the grace days are over. 100: no grace.",
     "Sandbox_DanTraitsStrainBreakdown": "Breaking Point",
-    "Sandbox_DanTraitsStrainBreakdown_tooltip": "At full burnout the character breaks down at the first safe moment: sits down where they are for a while, then burnout drops to 60. Walking away or a zombie coming close stops it, and it comes again.<br>Off: full burnout only slows experience the most."
+    "Sandbox_DanTraitsStrainBreakdown_tooltip": "At full burnout the character breaks down at the first safe moment: sits down where they are for a while, then burnout drops to 60. Walking away or a zombie coming close stops it, and it comes again.<br>Off: full burnout only slows experience the most.",
+    "Sandbox_DanTraitsMedMix": "Medicines Clash",
+    "Sandbox_DanTraitsMedMix_tooltip": "Some medicines do not mix. Sedatives add up, and so do stimulants and anything that lowers the blood pressure, drink included; a steroid with painkillers makes the stomach bleed; more than three medicines at once that are not your own prescriptions wear the body down. Medicines prescribed together for conditions your character has are safe together. What clashes is hidden until First Aid 6 and 8, the Pharmacist's Handbook, or having been through it.<br>Off: any medicines can be taken together.",
+    "Sandbox_DanTraitsFirstAidPractice": "First Aid Practice",
+    "Sandbox_DanTraitsFirstAidPractice_tooltip": "Two ways to train First Aid, each at a cost. Practise stitching or dissect on a corpse (needle and thread or a scalpel; it lowers your mood, once per body), and study the Pharmacist's Handbook (three dull sittings a day).<br>Off: neither is offered.",
+    "Sandbox_DanTraitsNourishment": "Nourishment",
+    "Sandbox_DanTraitsNourishment_tooltip": "What kinds of food your character has eaten over the last week matters. Going short of fruit and vegetables lets illness in and slows wounds; going short of protein slows muscle recovery and blood rebuilding; either brings a low mood and tiredness. Tinned and jarred food counts, and a multivitamin covers most of a day's fruit and vegetables. A week of everything is a small bonus. It never harms health directly.<br>Off: only the quality of each meal counts, as before."
 }

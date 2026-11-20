@@ -358,7 +358,9 @@ local function updateBloodMinute(player, d)
     d = blData(player)
     local stats = player:getStats()
     local asleep = DanTraits_Asleep(player)
-    local loss = math.min(d.bloodVol, bleedMinute(player, d))
+    -- bleeding that shows on no wound (a stomach bleed, DanTraits_MedMix.lua): volume a minute
+    local inside = math.max(0, tonumber(DanTraits_RunHooks("bloodInternal", 0, player, d)) or 0)
+    local loss = math.min(d.bloodVol, bleedMinute(player, d) + inside)
     d.bloodLossMin = loss
     d.bloodVol = d.bloodVol - loss
     d.bloodCells = math.max(0, d.bloodCells - loss)

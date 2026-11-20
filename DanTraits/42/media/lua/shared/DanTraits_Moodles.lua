@@ -76,6 +76,14 @@
 --   Adrenaline         anyone (DanTraits_Adrenaline.lua): good side Adrenaline
 --                      Rush, then Wearing Off; bad side Comedown, then Crashing
 --                      (the tiredness coming back and the shakes)
+--   Nourishment        anyone (DanTraits_Nourishment.lua keeps nuMoodle): Poorly
+--                      Nourished, then Malnourished, from a week short of fruit
+--                      and vegetables or of protein; good side Well Nourished
+--   MedClash           anyone (DanTraits_MedMix.lua): medicines that do not
+--                      mix, or too many at once: Something Is Off, Something Is
+--                      Wrong, Something Is Very Wrong. It never says what; the
+--                      description names the cause once the character can
+--                      (client/DanTraits_MedInfo.lua)
 --
 -- Diabetes feeds its own (BloodSugar, from DanTraits_Diabetes.lua): out of
 -- range, not which way; the meter is how you find out. Hallucinations has
@@ -212,7 +220,8 @@ local SPECS = {
     -- anyone, the day after sumatriptan (DanTraits_Migraine.lua counts tripAfterMin down)
     { name = "TriptanAfter", level = function(player, d) return (d.tripAfterMin or 0) > 0 and 1 or 0 end },
     -- antidepressants taken: Depression's regimen (DanTraits_MDD.lua keeps mddMedDays, the
-    -- coverage left), or for anyone else the game's own effect while it runs
+    -- coverage left), or for anyone else the game's own effect while it runs (only with
+    -- the sandbox's Medication Affects Everyone off: on, DanTraits_Meds.lua undoes that effect)
     { name = "Antidepressants", level = function(player, d)
         if hasTrait(player, "spiraling") then
             if (d.mddMedDays or 0) <= 0 then return 0 end
@@ -278,6 +287,13 @@ end }
 SPECS[#SPECS + 1] = { name = "NumbHands", level = function(player, d)
     return DanTraits_CarpalMoodle and DanTraits_CarpalMoodle(player, d) or 0
 end }
+-- medicines clashing, or too many at once (DanTraits_MedMix.lua): the worst rule's severity
+SPECS[#SPECS + 1] = { name = "MedClash", level = function(player, d)
+    if not DanTraits_MedMixMoodle then return 0 end
+    return (DanTraits_MedMixMoodle(player, d))
+end }
+-- nourishment (DanTraits_Nourishment.lua keeps nuMoodle: 1 poorly nourished, 2 malnourished; -1 well nourished)
+SPECS[#SPECS + 1] = { name = "Nourishment", level = function(player, d) return d.nuMoodle or 0 end }
 -- the age wants (DanTraits_AgeWants.lua)
 SPECS[#SPECS + 1] = { name = "ItchyFeet", level = function(player, d)
     return DanTraits_AgeWantsMoodle and DanTraits_AgeWantsMoodle(player, d, "ItchyFeet") or 0

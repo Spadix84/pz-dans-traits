@@ -86,6 +86,7 @@ V.HOOKS = {
     pill           = "nil; player, kind (this mod's medicine id, 'Antibiotics', 'Painkillers', ...)",
     prePill        = "nil; player, kind, item (about to be taken)",
     nightQuality   = "a night's score (0..1); player, d, hoursSlept",
+    nightScored    = "nil; player, d, quality (0..1, after nightQuality), hoursSlept, wakes, isNap: a sleep was scored, on getting up",
     nightDropped   = "nil; player, d: Vitality is off and the character is up, so no night will be scored (each awake minute): drop what you kept for nightQuality",
     foodGrade      = "a food's diet grade (0..1); player, item, why",
     refuseFood     = "nil; player, item: return anything true-ish and the character refuses the food",
@@ -177,6 +178,41 @@ function V.vitality(player)
     local score = tonumber(d.vitality) or 0.5
     local tier = DanTraits_VitalityTier and DanTraits_VitalityTier(score) or 2
     return { score = score, tier = tier, name = V.VITALITY_TIERS[tier + 1], effect = DanTraits_VitalityEffect(player) }
+end
+
+-- home: where the character lives, as the Home system sees it. nil with Home
+-- off, for a Nomad, and until some place has become home (three of the last
+-- seven nights). Otherwise { x, y, z (where they sleep there), building (true
+-- when it is a building, false for a camp), nights (slept there since it
+-- became home), strength (0..1: half on becoming home, full after a week),
+-- atHome (there right now), awayHours (since last there), homesick (0..1) }.
+-- The notices "This place is starting to feel like home", "A new place to
+-- call home", "You miss home" and "Good to be home" are story events with the
+-- kinds HomeFound, HomeMoved, Homesick and HomeReturn.
+function V.home(player)
+    if not DanTraits_HomeStrength or not player or not DanTraits_SandboxOn("HomeEnabled") then return nil end
+    if DanTraits_HasTrait(player, "nomad") then return nil end
+    local d = DanTraits_Data(player)
+    local h = d.hmHome
+    if type(h) ~= "table" then return nil end
+    return {
+        x = h.x, y = h.y, z = h.z, building = h.b ~= nil,
+        nights = d.hmNights or 0,
+        strength = DanTraits_HomeStrength(player),
+        atHome = d.hmAtHome == true,
+        awayHours = d.hmAwayH or 0,
+        homesick = d.hmSick or 0,
+    }
+end
+
+-- is (x, y) at the character's home (inside the building's footprint and a
+-- few tiles round it, or near the camp); false with no home
+function V.isHome(player, x, y)
+    if not DanTraits_HomeAtPlace or not player or not DanTraits_SandboxOn("HomeEnabled") then return false end
+    if DanTraits_HasTrait(player, "nomad") then return false end
+    local h = DanTraits_Data(player).hmHome
+    if type(h) ~= "table" or type(x) ~= "number" or type(y) ~= "number" then return false end
+    return DanTraits_HomeAtPlace(h, x, y) == true
 end
 
 -- is this food home cooking (the Slow Cooker's crock, or anything you mark):

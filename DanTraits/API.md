@@ -83,6 +83,11 @@ VitalityProject.relief(player, "nausea")   -- the best relief working: 1 none, l
 VitalityProject.foodTags(item)             -- what this mod makes of a food: tags such as fresh, cooked,
                                             -- junk, rotten, meat, fish, dairy, wheat, alcohol, caffeine
 VitalityProject.homeCooked(item)           -- home (true/false), dish id or nil
+VitalityProject.home(player)
+-- where the character lives: { x, y, z, building = true|false (a camp), nights (slept there since it
+--   became home), strength = 0..1, atHome, awayHours, homesick = 0..1 }
+--   or nil with Home off, for a Nomad, and until some place is home (three of the last seven nights)
+VitalityProject.isHome(player, x, y)       -- is that spot at the character's home
 VitalityProject.isLocalPlayer(character)   -- a character this client runs
 VitalityProject.data(player)               -- the raw per-player table: keys not promised, read only
 ```
@@ -116,6 +121,9 @@ VitalityProject.notify(player, "UI_MyMod_Line", good, ...)   -- a line over the 
 VitalityProject.story(player, "mymod_thing", "Something happened", "good")   -- no halo, event only
 ```
 
+Home's own notices are story events with the kinds `HomeFound` ("This place is starting to
+feel like home"), `HomeMoved`, `Homesick` and `HomeReturn`.
+
 Both publish the Lua event `OnStoryEvent` with `(player, { source = "DanTraits", kind, text,
 tone })`. Listen with `Events.OnStoryEvent.Add(fn)`: PZ Chronicle and the companion app do.
 Your own mod can trigger the same event with its own `source`; register it first if it is
@@ -141,6 +149,7 @@ list):
 | `pill` | nil | player, kind (this mod's medicine id: `Antibiotics`, `Painkillers`, ...) |
 | `prePill` | nil | player, kind, item (about to be taken) |
 | `nightQuality` | the night's score 0..1 | player, d, hoursSlept |
+| `nightScored` | nil; a sleep was scored, on getting up | player, d, quality (0..1, after `nightQuality`), hoursSlept, wakes, isNap |
 | `nightDropped` | nil; Vitality is off and the character is up, so no night will be scored (run each awake minute): drop what you kept for `nightQuality` | player, d |
 | `foodGrade` | a food's diet grade 0..1 | player, item, why |
 | `refuseFood` | nil; return anything true-ish to refuse | player, item |

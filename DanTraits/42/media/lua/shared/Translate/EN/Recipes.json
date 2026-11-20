@@ -10,5 +10,7 @@
     "DanTraitsFitPPL": "Push Pull Legs",
     "DanTraitsFitRun": "First Five Miles",
     "DanTraitsFitStrongman": "Strongman Training",
-    "DanTraitsFitLimber": "Active Recovery"
+    "DanTraitsFitLimber": "Active Recovery",
+    "DanTraitsPackMedBox": "Pack Medicine in Box",
+    "DanTraitsUnpackMedBox": "Unpack Box"
 }

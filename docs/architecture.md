@@ -116,6 +116,8 @@ EveryOneMinute
    24   Concussion
    25   Fear of Blood
    30   Meds                     the drug levels every medicated system reads this minute
+   31   MedsOff                  the weight a drug moves (its other effects are hooks)
+   32   MedMix                   the medicines that clash: each rule's strength, what it does
    35   Adrenaline
    39   Spoons                   MS's energy budget
    40   the conditions, by label: ADHD, AgeTraits, Alcohol, Anemia, Anger, Arthritis, Asthma, Brittle,
@@ -126,6 +128,7 @@ EveryOneMinute
    42   Knox                     Resilient's roll against the zombie infection
    44   SpiffBoy                 screen time
    45   Strain                   burnout: reads fever, withdrawal, meal, Pumped, clothes, hangover
+   46   Nourishment              the week's food kinds scored; its mood floor and tiredness
    50   AgeWants
    60   Hunted, Swarmed, Relaxant
    90   SleepMenu, Vitality      Vitality reads everything above, scores the night, applies lifts

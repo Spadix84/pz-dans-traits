@@ -312,7 +312,9 @@ function DanTraits_UseInhaler(player)
     if not player then return false end
     if not hasTrait(player, "asthma") then return false end
     local d = asthmaData(player)
-    asthmaSetIrritation(player, d, d.asthma - ASTHMA_INHALER_RELIEF, true)
+    -- how much a puff opens the airway (DanTraits_MedMix.lua: a beta blocker works against it)
+    local relief = tonumber(DanTraits_RunHooks("inhalerRelief", ASTHMA_INHALER_RELIEF, player)) or ASTHMA_INHALER_RELIEF
+    asthmaSetIrritation(player, d, d.asthma - relief, true)
     pcall(function() DanTraits_StatAdd(player:getStats(), CharacterStat.PANIC, ASTHMA_INHALER_PANIC) end)
     if d.asthma < ASTHMA_TIER[3] then
         DanTraits_NotifyGood(player, "UI_DanTraits_AsthmaRelief")

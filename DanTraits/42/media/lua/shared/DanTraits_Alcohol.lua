@@ -28,6 +28,13 @@
 -- reason to get properly drunk, and the hangover is the price. A floor another
 -- system holds (a depressive episode) runs after this and takes back its own.
 --
+-- And being drunk lasts: the game sobers a character up in real time, a full
+-- meter in about eight real minutes (3.3 game hours on a one-hour day). Here
+-- a full meter takes eight game hours on any day length (sandbox SoberHours;
+-- 0 is the game's rate; not tied to DrinkReliefEnabled). The numbers and the
+-- pace other files scale a drink's costs by are in DanTraits_Util.lua
+-- (DanTraits_SOBER, DanTraits_SoberPace).
+--
 -- The one definition of "drunk" for the rest of the mod lives in
 -- DanTraits_Util.lua, where every file can read it at load: DanTraits_DRINK
 -- (the named thresholds Dependent, Hangover, MDD and Diabetes read),
@@ -102,11 +109,33 @@ end
 wrapDrinkAction()
 Events.OnGameStart.Add(wrapDrinkAction)
 
+-- Sobering up: the game's rate, set to ours ------------------------------------
+-- The game takes drunkReductionValue x GameTime.getMultiplier off intoxication
+-- each tick: 0.8 a tick at 60 ticks a second, so 2 x (real minutes in a day) of
+-- it go by in a game minute. A full meter (100) in `hours` game hours is
+-- 100 / (60 x hours) a game minute, which makes the value 100 / (120 x hours x
+-- minutes per day). The field is not saved and a new character starts with the
+-- game's, so it is set every minute; the game does the sobering itself.
+local function soberRate()
+    local hours = DanTraits_SoberHours()
+    if hours <= 0 then return DanTraits_SOBER.rate end
+    local perDay = 60
+    pcall(function() perDay = getGameTime():getMinutesPerDay() or 60 end)
+    if not perDay or perDay <= 0 then perDay = 60 end
+    return 100 / (120 * hours * perDay)
+end
+
+local function setSoberRate(player)
+    local rate = soberRate()
+    pcall(function() player:getBodyDamage():setDrunkReductionValue(rate) end)
+end
+
 -- Pain: floor the body's pain reduction by level -----------------------------
 -- painReduction is subtracted from wound pain every tick and decays slowly on
 -- its own. d.alcPainCut is our share of it; whatever is above that came from
 -- somewhere else (a medicinal fluid) and is left to decay as vanilla intends.
 local function updateAlcoholMinute(player, d)
+    setSoberRate(player)
     local level = drunkLevel(player)
     if level > 0 and DanTraits_SandboxOn("DrinkReliefEnabled") and not DanTraits_Asleep(player) then
         local stats = player:getStats()

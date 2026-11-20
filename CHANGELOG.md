@@ -7,6 +7,30 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
 
 ### Changed
 
+- **Burnout retuned so it builds (2026-11-16).** A live character's tally showed why it never
+  left At Ease: 71 kills on day two added 4.7, panic 0.6, and a shower and fresh clothes took
+  it back to 0; the simulator's standard days had assumed half an hour of panic and three
+  wounds on a busy day, and play had 12 to 70 counted minutes and none. `ST.KILL` 0.1 -> 0.2,
+  `ST.KILL_RAMP` 100 -> 150 (a 150-kill day is +45 from kills, not +53), `ST.CALM` 0.375 ->
+  0.25 an hour, sandbox `StrainEarlyRate` default 50 -> 75. Sleep, comforts, tiers and the
+  experience curve are unchanged. As played (70 kills, 40 minutes of panic, then a shower,
+  fresh clothes and a read at home): +21.3 and -14.5, net +6.8 (a Homebody +3.8); every day
+  that is Frayed on day 2 and Worn Down on day 7; five days on and two off peaks at 43 and
+  clears. A horde day (150 kills) is +55 to +60, Worn Down by itself. A save keeps the
+  `StrainEarlyRate` it was made with. `plans/strain_sim.py` has the numbers and new
+  as-played days; `plans/strain.md` the write-up. Not yet run in game.
+- **Being drunk lasts longer.** The game takes a flat 0.0042 off intoxication each tick of real
+  time (`BodyDamage.drunkReductionValue` x `GameTime.getMultiplier`), so a full Drunk meter was
+  gone in about eight real minutes: 3.3 game hours on a one-hour day, half that on a two-hour
+  one. `DanTraits_Alcohol.lua` now sets that value every minute so a full meter takes eight game
+  hours on any day length (new sandbox option **Sobering Up (hours)**, `SoberHours`, 0 to 24,
+  default 8; 0 is the game's own speed; it is not tied to Drink Relief). Relief and the mood
+  lift are unchanged by the minute, so a drink gives more of both. What a drink costs by the
+  minute is multiplied by the new `DanTraits_SoberPace()` (the game's 3.3 hours over ours, 0.41
+  at the default) so it stays what it was per drink: hangover load, an Alcoholic's habit gain,
+  gout's meter, a diabetic's sugar drop while drunk, a depressive episode's severity from
+  drinking. A Really Bad Day's starting drunk lasts longer with it. Numbers in
+  `DanTraits_SOBER` (`DanTraits_Util.lua`). Not yet run in game.
 - **Moodle Framework is now required.** `mod.info` carries `require=\MoodleFramework`, so the
   game will not enable the Vitality Project without it. Before, the mod loaded without it and
   all 48 moodles were skipped without a word, which left most conditions with nothing on
@@ -24,8 +48,39 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
   Dan's Climate Control does: home does a quarter more while the place is cosy and half
   in a full chill or stifling heat.
 
+- **Home can be read by other mods** (`DanTraits_API.lua`, `API.md`). `VitalityProject.home(player)`
+  gives where the character lives as the Home system sees it: `{ x, y, z, building, nights,
+  strength, atHome, awayHours, homesick }`, or nil with Home off, for a Nomad, and until some
+  place has become home. `VitalityProject.isHome(player, x, y)` says whether a spot is at
+  that home. The `nightScored` hook (player, d, quality, hoursSlept, wakes, isNap), which the
+  Home system already used, is now one of the promised names in `VitalityProject.HOOKS`.
+  Nothing in Vitality behaves differently. PZ Chronicle uses all three so a diary can say a
+  place has started to feel like home, whether tonight's bed is the one at home, and how
+  last night went. Tested in `tests/test_home.lua` (section 13) and `tests/test_api.lua`.
+
 ### Fixed
 
+- **Item tooltips logged errors for things that are not items** (`DanShared_Tooltip.lua`, both
+  copies; `DanTraits_InsulinInfo.lua`; 2026-11-16). Another mod can show the item tooltip for
+  something that is not an inventory item. Every source then called an item method on it
+  (`getFullType`, `getWorldItem`, `getID`), and although each call sat inside a `pcall`, Kahlua
+  still writes a stack trace for a caught error: six a frame, 110 in 18 frames in one session's
+  console log, with a hitch while the tooltip was up. `DanShared_Tooltip.lines` and the insulin
+  tooltip now return early unless the item is an `InventoryItem`. Test in test_iteminfo; the
+  harness's `instanceof` knows stand-in items.
+
+- **Passing out locked the time controls** (`DanTraits_Faint.lua`). Time was meant to run fast
+  once the eight real seconds had passed, but the mod called `setGameSpeed(3)` alone, and the
+  game's `SpeedControls.SetCurrentGameSpeed` only records which button is lit and puts the real
+  multiplier (`GameTime.multiplier`) back to 1; the buttons and keys set the multiplier
+  themselves afterwards (5, 20, 40, as in `SpeedControlsHandler.lua`). So time never ran fast,
+  no button was lit, and because the call was repeated on every frame the speed was under 3, a
+  click on the first fast-forward was undone a frame later. Now the step and its multiplier
+  are set together (3 and 20), once, when the floor passes and only if the game is at normal
+  speed (a paused game gets it when it runs again; a speed already picked is kept). After that
+  the speed is the player's: play, either fast-forward, the fastest and pause all stick, and
+  the game's own drop to normal speed when a zombie is close is no longer fought. Coming round
+  puts any fast speed back to normal, whoever set it. Single player only, as before.
 - **Loot that depends on a sandbox option follows a continued save's own settings.** The game
   merges the loot lists before it reads a continued save's sandbox options (`IsoWorld.init`: the
   merge events, `SandboxOptions.load`, then `ItemPickerJava.Parse`), so
@@ -108,6 +163,249 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
   leaving it "running" with nothing to move it on.
 
 ### Added
+
+- **A box for everything you stockpile (2026-11-19).** The game boxes bandages, antibiotics,
+  batteries and nails, and not pill bottles, soap, lighters, thread or most food. 137 vanilla
+  items get a box in Dan's Vanilla Fixes and all 30 of Vitality's medicines get one in
+  Vitality, the game's own way: a box is a plain item, a `craftRecipe` packs N of one item
+  into it (Crafting, Packing; or right-click the stack) and another unpacks it (double-click
+  the box). Vanilla, in six pack recipes: medicine (painkillers, antidepressants, beta
+  blockers, sleeping pills, caffeine pills), medical supplies (alcohol wipes, sterilized
+  bandages, splints, water purification tablets), household (soap, toothpaste, toothbrushes,
+  toilet paper, sponges, towels, razors, matches, lighters, lighter fluid, garbage bags,
+  pens, pencils, cigars, tobacco, rolling papers), supplies (glues, twine, thread, yarn,
+  needles, fishing line and lures, nuts and bolts, hinges, doorknobs, buttons, electrical
+  wire, welding rods, whetstones, coloured light bulbs), dry food (chips, chocolate, jerky,
+  granola bars, tea, coffee, pasta, rice, dried beans, flour, sugar, salt, sauces, oils) and
+  bottles (disinfectant, bleach, cleaning liquid, soda, spirits). Twelve to a box for most,
+  six for the heavy, 20 or 24 for the tiny; a box weighs 85% of what is in it, as the
+  game's do (12 bandages at 1.2 in a 1.0 box). Vitality: twelve of any one medicine
+  (`DanTraitsPackMedBox`), insulin pens, vials and syringes, test strips, inhalers and the
+  auto-injector included.
+  - *Full ones only.* The game's `RecipeCodeOnTest.genericPacking` refuses what is worn,
+    bloody, part eaten or not empty, and every pack recipe carries the game's `IsFull` input
+    flag (as its cigarette carton does), which refuses a drainable that is not at full uses:
+    a part-used bottle of pills or bar of soap does not go in. Two part bottles merge with
+    the game's own Merge option, and a merged full one packs. Perishable food is not on the
+    list (the tool refuses it: a box would make it fresh). A bottle of liquid has its own
+    test, `DanBoxes.testBottle` (`shared/DansVanillaFixes_Boxes.lua`): as much in it as a new
+    one, and nothing but what it is sold with.
+  - *Vitality.* `DanTraits_UnpackMedBox` (`DanTraits_Meds.lua`) runs the game's unpack and
+    marks each bottle `DanTraitsFilled`, so a loot respawn in the cupboard it is put away in
+    does not take it for a fresh spawn and part empty it.
+  - *Tooltip.* A box says what it holds ("Holds: 12 x Painkillers"; `DVF_ItemInfo.boxLines`;
+    needs Dan's Vanilla Fixes, and reads Vitality's boxes through `DanTraits_BoxData`).
+  - *One list.* `DansVanillaFixes/tools/gen_boxes.py` writes both mods' scripts
+    (`DansVanillaFixes_boxes.txt`, `DanTraits_boxes.txt`), names and Lua tables from one
+    table of rows; Vitality's medicines are found by rule (every First Aid drainable in
+    `DanTraits.txt`), so a new medicine gets a box when the tool is run again, and
+    `tests/test_boxes.lua` fails until it is. Each mod works without the other. The boxes
+    are not in the loot tables: they are made, not found. Not yet run in the game; the
+    bottles recipe is the one to try first (the game packs only beer and wine itself).
+
+- **Nourishment (2026-11-19).** Vitality's diet score asks how good each meal was over two or
+  three days (fresh beats tinned beats junk). Nothing asked what KINDS of food the body had
+  had: a character on fresh venison alone scored a perfect diet. The new
+  `DanTraits_Nourishment.lua` (minute order 46; for every character, sandbox **Nourishment**,
+  on) counts a week by kind.
+  - **Kinds.** `DanTraits_FoodKinds(item)` in `DanTraits_Food.lua` says which of seven kinds a
+    food is (fruit, vegetables, meat, fish, eggs and dairy, beans and nuts, grains), by name
+    and by the game's food type, checked against all 722 of the game's foods
+    (`tests/test_food.lua` section 8). An evolved dish counts what it is made on and each
+    ingredient, sharing itself among them. Junk and rotten food count as nothing (jerky is
+    still meat); herbs and seasonings are not counted. Tinned and jarred count as fresh does.
+  - **Three scores over a week**, in hunger points (a food that takes 25 off the hunger bar is
+    25 points): **produce** against 15 points of fruit and vegetables a day, **protein**
+    against 20 points a day, **variety** as how many of the seven kinds were eaten at all (five
+    is full). One day counts for at most two days' worth. Each score is the better of the
+    seven finished days and the week ending today, so steady eating reads steady.
+  - **A new character** counts as having eaten an ordinary diet before (0.75 on each): nobody
+    starts short or Well Nourished. On no fruit or vegetables at all it starts to show on day
+    four or five and is at its worst after a week.
+  - **Short of produce:** illness catches up to 40% easier (`illnessCatch`), deep wounds close
+    up to 25% slower (`woundHeal`). **Short of protein:** muscles recover up to 30% slower
+    after training (`fitnessRecovery`), red cells rebuild up to 30% slower
+    (`bloodCellRebuild`), deep wounds slower too. **Either:** an unhappiness floor (20 at
+    worst) and tiring sooner. **Little variety:** a smaller floor (10). **Well Nourished**
+    (all three at 0.8 or more): illness x0.85, wounds and muscles x1.1. Health is never
+    touched.
+  - **Multivitamins** (new item, 30 tablets; the game's own vitamin bottle is caffeine pills
+    now): one in the day makes that day's produce count as at least 0.6 of a day. On the
+    medication list as a supplement; it is not part of the pill load. Bathroom cabinets,
+    medical shelves, pharmacies, pill caddies.
+  - **Shown:** a Nourishment moodle (Poorly Nourished, Malnourished; Well Nourished on the
+    good side); a Diet section on your own health panel (under First Aid 3 only that you are
+    not eating right, from 3 what is short, from 6 the three scores as percentages); and a
+    line on every food's tooltip, "Counts as: vegetables, meat"
+    (`client/DanTraits_NourishInfo.lua`).
+  - Fluids are not counted (milk or juice from a bottle is not a food item).
+  - Console: `nourish`, `nourish set <produce> <protein> <variety>`, `nourish reset`.
+    `tests/test_nourishment.lua`.
+- **Medicines that do not mix (2026-11-19).** With every medicine doing something for anyone,
+  nothing stopped a character from taking all the useful ones every day. Now some clash. Each
+  drug on the shared list carries the families it belongs to (`class`); the rules, in the new
+  `DanTraits_MedMix.lua` (minute order 32), are over families, so a new drug joins them by its
+  tag. Alcohol (from the Drunk moodle's second level), an adrenaline rush and insulin on board
+  count too.
+  - **Sedatives add up** (diazepam, sleeping tablets, promethazine, antihistamines, motion
+    sickness tablets, night-time cold liquid, baclofen, anticonvulsants, alcohol; very drunk
+    counts twice). Two: heavy, clumsy, light wakes you half as often. Three: blackouts and
+    health slowly falls. Four: health falls at 9 an hour and nothing wakes you. It can kill.
+  - **Stimulants add up** (daytime cold capsules, caffeine pills, an inhaler, an adrenaline
+    rush, levothyroxine in a body that did not need it). Two: stress, panic builds x1.3, shaky,
+    sleepless, the heart strained as an overdose strains it. Three: a chance a minute of a
+    heart attack, for anyone, at most one a day.
+  - **Blood pressure** (beta blockers, nitroglycerin, alcohol). Two: fainting. Three: worse.
+  - **An antidepressant with a triptan or dextromethorphan** (sumatriptan, cough syrup, either
+    cold medicine): a fever (a new source for `DanTraits_Fever.lua`), stress, shaky hands.
+  - **A steroid with a painkiller, bismuth or alcohol:** a sick stomach that bleeds, through a
+    new `bloodInternal` hook in `DanTraits_Blood.lua` (3% of the blood volume an hour at full).
+  - **Metformin with alcohol:** sick and exhausted.
+  - **A beta blocker halves what an inhaler does** (new `inhalerRelief` hook in Asthma) **and
+    hides the first tier of a low blood sugar** (new `diaLowFelt` hook in Diabetes: no moodle
+    and no notices until the second tier; the meter still reads true).
+  - **Iron within four hours of levothyroxine**, either way round: a quarter of the
+    levothyroxine dose gets in (new `medDose` hook in `DanTraits_MedTake`).
+  - **The pill load:** more than three medicines in the body at once that are not the
+    character's own prescriptions. One over for two days reaches full: a sick stomach, tired,
+    stamina x0.8. It fades over two days.
+  - **Prescriptions are respected.** In a stack a drug the character needs counts half, and
+    levothyroxine counts nothing for a thyroid that needs it. The pairs marked `ownExempt`
+    (serotonin, the inhaler, the low blood sugar) do not run for a character who needs both
+    drugs. Heart Condition's beta blocker and nitroglycerin are safe together, but not with a
+    drink on top. `needs` was added to beta blockers, baclofen, allopurinol and antihistamines
+    for this.
+  - **Strength.** A rule that holds climbs to full over its `rampH` (15 minutes to 2 hours)
+    and falls as slowly, and scales everything it does, so a brief overlap costs little.
+  - **Hidden until known** (`DanTraits_MedMixKnows`). The new **MedClash** moodle says only
+    Something Is Off, Something Is Wrong or Something Is Very Wrong. First Aid 3 names a
+    combination once it is running; First Aid 6 puts "should not be mixed" on a medicine's
+    tooltip; First Aid 8 says with what. A combination a character has been through (half
+    strength or more, then cleared) is known for good, with 15 First Aid experience the first
+    time. A character with both conditions knows about the iron from the start.
+  - Sandbox **Medicines Clash** (`MedMix`, on). Console: `medmix`, `medmix learn <rule>`,
+    `medmix forget`. `tests/test_medmix.lua`.
+- **Medicine tooltips cut down (2026-11-19).** Every medicine's tooltip was a block of eight
+  or more lines. The bottle now carries the label and nothing else: what it is, what it
+  treats, the dose, how many. The rest is knowledge, a short line each under the tooltip
+  (`client/DanTraits_MedInfo.lua`, rewritten):
+  - always: how it works, for a character who has the condition (their own prescription) and
+    for the medicines anyone uses (painkillers, sleeping tablets, the cold and stomach
+    remedies, diazepam, caffeine pills);
+  - First Aid 2: how it works for everyone else, side effects and what too many does;
+  - First Aid 4: what it does to anyone who takes it;
+  - First Aid 6: what it does without the condition, the diazepam habit, and that it should
+    not be mixed with some other medicines;
+  - First Aid 8: what it must not be mixed with, a line a rule.
+  - A rule known another way shows whatever the First Aid, and when taking the medicine now
+    would set off a rule the character knows there is a red line: "Clashes with something
+    already in you."
+  - The **Medication window** (the pill bottle button on the health panel; its title is now
+    Medication) gained three sections under the schedule: what is in your body and whether it
+    is clashing, the notes on every medicine you carry (the tooltip's lines in one place), and
+    the combinations you know in full.
+  - The old hint lines (`MedHintAny`, `MedHintOff_*`) are gone. `tests/test_medinfo.lua`
+    checks the tiers, every text key, and that no tooltip line is over 100 characters.
+- **Training First Aid (2026-11-19).** What a character knows about medicine goes by First
+  Aid, and the game gives few ways to raise it short of being hurt. Two more, each at a cost
+  (`DanTraits_FirstAid.lua`, `ISVitalityPracticeAction`, `ISVitalityStudyAction`,
+  `client/DanTraits_FirstAidMenu.lua`):
+  - **Practice on a corpse** (right-click one: First Aid Practice). A human or zombie body,
+    not a skeleton or an animal, each practice once per body. **Practise Stitching** needs a
+    needle and thread (a length of thread is used) or a suture needle (used up): 12
+    experience. **Dissect** needs a scalpel or a sharp knife (one time in three it loses a
+    point of condition): 30 experience. A body over a day old gives half and turns the
+    stomach, one over three days a quarter and worse. The cost is mood: unhappiness and
+    stress, half as much again for every practice already done that day; blood on the hands
+    and arms; and with Fear of Blood, panic and a chance of fainting over the body.
+  - **The Pharmacist's Handbook** (new item: pharmacies' medical shelves, medical offices,
+    the medical shelves of bookshops and libraries). Study (First Aid) is a sitting: 20
+    experience and the next combination of medicines that must not be mixed, at the cost of
+    boredom, a little mood and tiredness, three sittings a day. Ten sittings teach every
+    combination. Not for an Illiterate character.
+  - Sandbox **First Aid Practice** (`FirstAidPractice`, on). `tests/test_firstaid.lua`.
+- **Medication affects everyone (2026-11-19).** A medicine used to do what it is for and, in
+  anyone else, nothing but its side effect roll. Now each does what the drug really does to
+  whoever takes it. The shared list (`DanTraits_Meds.lua`) has two places for it: `taking`
+  (anyone the drug is in, as before, now with more words) and a new `off` block that runs only
+  for a character without the condition (none of the traits in the drug's `needs`), at once or
+  creeping in over `off.days` of cover and fading as slowly. The list answers
+  `DanTraits_MedFactor(player, word)` and `DanTraits_MedSum(player, word)`; the new
+  `DanTraits_MedsOff.lua` lands them in the systems that own each thing (the panic, tiredness
+  and hunger pipelines, Sleep's wake chance, Age's stiffness clock, Wound Care, Infection,
+  Blood, Anger, the reload speed, weight) and Illness gained two hooks for it, `illnessCatch`
+  (every chance to catch one and its peak, with the illness id) and `illnessPace`.
+  - For anyone: **beta blockers** panic builds x0.8 and the hands are steadier (a rough stitch
+    or bad splint x0.85, reload x1.075); **diazepam** light wakes you x0.6 and stiffness fades
+    x1.5; **prednisone** stiffness fades x1.5 and tiredness builds x0.9; **amantadine** the flu
+    is caught x0.3 and runs x1.5; **antihistamines, motion sickness tablets, promethazine,
+    night-time cold liquid** are harder to wake from (x0.7, x0.7, x0.5, x0.6); **daytime cold
+    capsules** tiredness and hunger build x0.9, lighter sleep x1.3.
+  - Without the condition: **prednisone** over three days, illness catches x1.4, deep wounds
+    close x0.8, infection grows x1.25, lighter sleep; **levothyroxine** over five days,
+    tiredness x0.85 and 0.1 kg a day off (to 65 kg), but hunger x1.25, stress, shaky hands,
+    sleep x1.4 lighter and the heart strained (as an overdose strains it); **metformin** hunger
+    x0.92 and 30 g a day off; **anticonvulsants** stress eases and anger cools x1.3, drowsy and
+    clumsy; **amantadine** tiredness x0.92, lighter sleep; **iron** red cells rebuild x1.25;
+    **antidepressants** no lift in mood any more (the game's own effect is put back the way
+    it was after the pill, as the beta blocker's is), lighter sleep and less appetite;
+    **sumatriptan** tired, stamina x0.9; **nitroglycerin** a faint chance and tiredness (the
+    headache was already anyone's); **colchicine** nausea and thirst; **an inhaler** shaky and
+    jittery. Allopurinol and cough syrup add nothing.
+  - **A diazepam habit:** five days in a row, then 36 hours without, starts three days of
+    withdrawal (stress, light wakes you x1.5, panic builds x1.3). A dose ends it and keeps the
+    habit.
+  - **Insulin for a non-diabetic:** no longer greyed out (each dose option carries a warning).
+    They become a guest of the blood sugar model for as long as it lasts: a healthy body holds
+    95 hard from above and weakly from below (`DIA.GUEST_*`), so one dose dips to about 73, two
+    to about 50, three under 40 with everything a diabetic's low does (it does not kill by
+    itself: health stops at the same floor). Sugar eaten counts. **Metformin** can be taken by
+    anyone too.
+  - **Nicotine gum to someone who has never had the habit** is a dose of nicotine (0.4 of a
+    cigarette): the buzz, a sour stomach, and the meter that makes a Smoker fills. An
+    ex-smoker's gum is unchanged.
+  - **Tooltips by First Aid** (`client/DanTraits_MedInfo.lua`): what a drug does to anyone
+    shows from First Aid 4 and what it does without the condition from 6, the second only to a
+    character who does not have it (see "Medicine tooltips cut down" below).
+  - Sandbox **Medication Affects Everyone** (`MedOffLabel`, on): off, a medicine only does what
+    it is for and insulin and metformin are for diabetics only.
+  - Iron pills now have a level in the system (a day's half-life), and an antidepressant has
+    one for a character without Depression (`rawHalfH`); Depression's own regimen is unchanged.
+  - `tests/test_medsoff.lua`, and new cases in `test_diabetes`, `test_smoker` and
+    `test_client`. Not yet run in game.
+- **The Pill Caddy has its own model (2026-11-19).** It borrowed the pill bottle's. Now it is a
+  seven-day organiser (a frosted tray, seven coloured lids lettered S M T W T F S in the icon's
+  colours, a hinge ridge, thumb tabs) with a steel clip down its back, 248 triangles and a
+  256 px texture, built by `art/pillcaddy` (`make_texture.py`, `build_pillcaddy.py` in Blender,
+  `install.py`) and written straight to `.X`. It is in the space vanilla's belt items share,
+  read from the walkie-talkie, the canteen and the body's `walkie_belt_left` / `_right`
+  attachments: +Y up with the foot at the origin, +X out from the hip (the lids), the clip
+  against the trousers. New `scripts/DanTraits_models.txt` (module Base):
+  `DanTraits_PillCaddy` for the belt and the hand, with no attachment of its own, as the
+  canteen has none, and `DanTraits_PillCaddyGround`, the same mesh laid lids up on its clip
+  (`attachment world`, rotate 0 0 -90). The game's models are left-handed and Blender's are
+  not (vanilla's canteen reads "2U" in Blender), so the file is written as the mirror of what
+  the previews show, and the letters read right in game; `Mesh.mirrored` in
+  `art/weapons/weapon_common.py`. Deployed; not yet seen in game, so where it sits on the belt
+  and how it lies on the floor are unchecked.
+- **Base Unloader 0.2.0: the Armory** (2026-11-11, the user's idea). The Unloader's run the
+  other way round: from the base onto the character, to a saved loadout. **Armory...** on the
+  world menu opens a window: left the loadouts of the save, right the one picked by section
+  (Worn, In the hands, On the hotbar, Pockets, each bag) with where every line stands (on you,
+  to put right, at base, short). **Save what I am carrying** writes a loadout from the
+  character (`K.snapshot` -> `BU.loadoutFrom`); **Kit up** fetches, dresses, packs, arms and,
+  when ticked, puts the rest away; **Top up** only fills pockets and worn bags; both are also
+  submenus on the world menu, one entry per loadout. Loadouts are edited by dragging items
+  from the inventory windows onto a section (Ctrl-drop on a line: an alternate) and by
+  right-click. New files: `shared/BaseUnloader_Armory.lua` (loadouts, `BU.kitPlan`: pure),
+  `client/BaseUnloader_Kit.lua` (the run), `client/BaseUnloader_ArmoryUI.lua` (the window);
+  `BaseUnloader_Run.lua` shares its step helpers as `BU_Run.util`; the store gains
+  `loadouts`, `kit` (an unfinished kit-up, for Resume) and `kitStow`. The run plans every
+  step afresh from the character and the base (the Unloader's way), queues only actions it
+  has checked (the game wipes the whole queue on one invalid action), and sets aside what a
+  step could not do instead of retrying it. Starting either run stops the other. Tested
+  offline in `tests/test_armory.lua` (whole kit-ups through a fake queue); not yet run in the
+  game. Not done: loading magazines.
 
 - **Dan's Vanilla Fixes: placed items stay put.** Items put down with Place Item (decorations)
   are left behind by the floor's Loot All (`ISInventoryPane:lootAll`, its lone-heavy-item
