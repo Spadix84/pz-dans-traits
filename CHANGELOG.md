@@ -576,6 +576,125 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
   sets. Telemetry now carries `world` (skills by category, clock, speed, weather and any
   overrides held), `traitKeys`, and body temperature in `stats`.
 
+## Dan's Weapons 0.3.0 - unreleased (separate mod)
+
+Asked 2026-11-20: "What can we do with lacrosse sticks field hocky sticks canoe paddles
+etc?" The game has no recipe for a lacrosse stick, a canoe paddle, a pool cue or a golf
+club, and as weapons they are close to useless (0.3 to 0.7, 0.5 to 1.3, 0.2 to 0.4, and
+0.5 to 1.0 with condition 5). From a shortlist of six the user said "Build the top four"
+(not built: Hockey Mace, Grater Racket).
+
+- **Four more weapons, each with its own model and icon** (`art/weapons/lacrosse`,
+  `glasspaddle`, `dartcue`, `bundledirons`; none needs a skill or a recipe learned; all
+  two-handed):
+  - **Loaded Lacrosse Stick** (`Base.LoadedLacrosseStick`, Long Blunt): a lacrosse stick,
+    1 binding and one of the sock's weights (a padlock, combination padlock, pool ball,
+    baseball or doorknob; three golf balls by a second recipe,
+    `MakeGolfBallLacrosseStick`), in the hands, no tools. Damage 0.8 to 1.4, reach 1.5,
+    swing 3.0 (the bare stick's is 2.0), condition 8 lowering 1 in 8, weight 1.4. Taken
+    apart: the stick with its wear and what was in the pocket. Broken: the weight drops
+    and a broken long stick is left, as the bare stick leaves.
+  - **Glass-Edged Paddle** (`Base.GlassEdgedPaddle`, Long Blade): a canoe paddle that is
+    not broken, 3 smashed bottles or pieces of broken glass, 2 uses of glue, wood glue,
+    epoxy, adhesive tape or duct tape, on any surface. Damage 0.9 to 1.7, reach 1.5,
+    draws blood, weight 2.6. **Its condition (8, lowering 1 in 5) is the glass's alone.**
+    The paddle's wear is remembered on the item (`DW_wear`) and when the last glass goes
+    two pieces of broken glass land on the ground and the paddle is back in the hands as
+    worn as it was (`handBack` in `DansWeapons.lua`: the game's own handler places it, with
+    a random condition, and the remembered one is then set on the paddle that was not in
+    that container before). Not taken apart. This is the Bottle-Tooth Club the user passed
+    on in 0.2.0, on a paddle. The double paddle is not taken (bare, it is already 0.8 to
+    1.9).
+  - **Dart Cue** (`Base.DartCue`, Spear, the mod's first): a pool cue, 3 darts, 1 binding,
+    in the hands, no tools. Damage 0.7 to 1.2, reach 1.5, condition 6 lowering 1 in 4
+    (the game's crafted spear: 1.0 to 1.4, condition 5 lowering 1 in 2), weight 1.3. The
+    game's spear swing and sounds, and its `base:fishingspear` tag. Taken apart: the cue
+    with its wear and the three darts. Broken: the darts drop, a broken long stick.
+  - **Bundled Irons** (`Base.BundledIrons`, Long Blunt): 3 golf clubs, none broken, and
+    3 bindings, in the hands, no tools. Damage 0.9 to 1.5, reach 1.35, swing 3.2,
+    knockdown 2.5, weight 5.0, condition 10 lowering 1 in 15 (one club: 5, 1 in 15). It
+    starts as worn as the three clubs are between them (`DansWeapons.assemble`; the
+    game's `InheritCondition` on three items would take the last one's). Taken apart:
+    three clubs, each as worn as the bundle. When it gives out it stays in the hands,
+    broken, to be bound up again with tape.
+- `DansWeapons.PARTS` gained `keeps` (the handle outlives the head and comes back with its
+  remembered wear) and `bundle` (several of the shaft, no head). The recipes use the
+  game's `NoBrokenItems` flag on the paddle and the clubs.
+- 24 recipes, 13 items. The Workshop page (`workshop/weapons`, still not uploaded) covers
+  all thirteen: description 7577 of 8000, `lineup.png` and `recipes.png` redrawn (three
+  rows of cards), a Spear skill and the four cards in `make_images.py`.
+- `tests/test_weapons.lua`: the four items against the game's numbers for the sticks they
+  are made from, the eight recipes (eleven lines bind, one sticks glass on), making (the
+  paddle's wear, the bundle's condition), breaking (the paddle handed back with its wear,
+  another paddle being carried left alone) and taking apart. Deployed 2026-11-21. **Not
+  run in game:** the four models in the hand and on the ground (they use the hockey stick
+  cleaver's attachments), the dart cue's stab, the paddle coming back, the bundle's
+  starting condition.
+
+## Dan's Weapons 0.2.0 - unreleased (separate mod)
+
+Asked for 2026-11-20: "expand on them and add more ... really utilize early junk items in
+simple cheap crafting recipes". The user picked three of four small weapons and one of four
+big ones from a shortlist, and all three ways of widening the first five.
+
+- **Four more weapons, each with its own model and icon** (`art/weapons/millwallbrick`,
+  `hosecosh`, `doorknobcudgel`, `trophymaul`; none needs a skill or a recipe learned):
+  - **Millwall Brick** (`Base.MillwallBrick`, Short Blunt, one hand): 3 newspapers or
+    magazines and 1 binding, in the hands, no tools. Damage 0.3 to 0.7 (the weakest thing in
+    the mod, a chair leg's hit), reach 0.9, quick, condition 5 lowering 1 in 3. Paper: fire
+    fuel, no metal. The papers are named one by one in the recipe (26 leisure magazines and
+    the newspapers, old and new) because the game's `base:magazine` tag is on the skill and
+    recipe magazines too.
+  - **Hose Cosh** (`Base.HoseCosh`, Short Blunt, one hand): a rubber hose, 10 nails, screws
+    or nuts and bolts, 1 binding, in the hands, no tools. Damage 0.6 to 1.0 and reach 1.0
+    (a nightstick is 0.6 to 1.1 at 1.2), as quick as one, condition 12 lowering 1 in 20: the
+    most durable thing in the mod. Taken apart: the hose and all ten.
+  - **Doorknob Cudgel** (`Base.DoorknobCudgel`, Short Blunt, one hand): a handle, chair leg
+    or rolling pin and 2 doorknobs, with a screwdriver. Damage 0.7 to 1.2 (a lead pipe's),
+    reach 1.1, condition 10 lowering 1 in 10, weight 2.4. Taken apart with a screwdriver.
+  - **Trophy Maul** (`Base.TrophyMaul`, Long Blunt, two hands): a gold, silver or bronze
+    trophy, a long handle or a table leg, 3 bindings. Damage 1.0 to 1.6 (a nailed bat is 1.0
+    to 1.5, a sledgehammer 2.0 to 3.0), reach 1.25, the slowest swing in the mod (3.5),
+    knockdown 3, weight 4.0, condition 7 lowering 1 in 6. Bound with tape only (the
+    shortlist said taped and wired; wire is not day-one junk).
+  When the brick or the cosh gives out it stays in the hands, broken, to be repaired with
+  tape (one paper, or four of the ten, on the ground); the cudgel drops both knobs and the
+  maul its trophy.
+- **Junk bindings.** Wherever a recipe asked for duct tape it now takes any of eight, the
+  junk listed first: a rubber band, earbuds, dental floss, twine, a zip tie, adhesive tape,
+  headphones, duct tape. The same counts (uses of a roll, or whole items). All seven
+  recipes that bind something, the four new ones included.
+- **More that goes in.** The cleaver goes on a field hockey or lacrosse stick too; the
+  glaive takes a kitchen, steak, fillet or sushi knife; the mace takes a chair leg or a table
+  leg and any six of forks, spoons and butter knives; the sock is any pair of socks, with a
+  padlock, combination padlock, pool ball, baseball or doorknob, or three golf balls (a
+  second recipe, `MakeGolfBallsInASock`). Batteries in a sock were on the shortlist and are
+  left out: their charge would have to be carried through and back, or four flat ones would
+  come out full.
+- **A weapon remembers what it was made of** (`DansWeapons.assemble`, the make recipes'
+  new `OnCreate`): `DW_head`, `DW_shaft`, `DW_headCount`, and `DW_edge` (a knife's
+  sharpness) in the item's mod data. Breaking it drops that head and leaves that stick's
+  broken half; taking it apart gives those parts back. The reclaim scripts still name the
+  usual parts, and `DansWeapons.dismantle` swaps the remembered ones in: the game puts a
+  recipe's items in the inventory before it calls the recipe's function
+  (`ISHandcraftAction:performRecipe`), so the swap is a remove and an add in the same
+  container (sent to clients on a server). The sock's reclaim now runs it too. A weapon
+  with nothing remembered (made on 0.1.0, or spawned) is made of the usual parts. One made
+  with an unusual part is renamed where the name would be wrong ("Kitchen Knife Glaive",
+  "Pool Ball in a Sock", "Lacrosse Stick Cleaver"; `Translate/EN/IG_UI.json`); the model
+  does not change.
+- `DansWeapons.PARTS` gained `heads`, `shafts`, `headCount`, `brokenFor`, `spill`, `nameWith`
+  and `nameFor`, and the `OnBreak.<weapon>` functions are made from it. Recipes renamed to
+  fit ("Bind ...", "Put Weight in Sock", "Empty Weighted Sock").
+- Workshop page (`workshop/weapons`, still not uploaded): nine weapons in the description
+  (6609 of 8000), `lineup.png` and `recipes.png` redrawn (now as tall as the weapons need,
+  five cards to a row), `make_images.py` checks the wider recipes.
+- `tests/test_weapons.lua`: the nine items, sixteen recipes, the one list of bindings, that
+  the script and the Lua agree on what each recipe takes, making (what is remembered and
+  the names), breaking, and taking apart with the swap. Deployed 2026-11-20. **Not run in
+  game:** the four new models in the hand, the junk bindings in the crafting window, the
+  names, and the swap on taking apart.
+
 ## Dan's Weapons 0.1.0 - unreleased (separate mod)
 
 - **A new mod, `DansWeapons/` (id `DansWeapons`): improvised weapons with their own

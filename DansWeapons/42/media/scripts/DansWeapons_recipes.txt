@@ -1,5 +1,15 @@
 module Base
 {
+    /* Bindings. Wherever a recipe here binds one thing to another it takes any of
+       the same eight, junk first: rubber bands, earbuds, dental floss, twine, zip
+       ties, adhesive tape, headphones (for the cord) or duct tape. The number is
+       uses of a roll, or whole items of the others.
+
+       What went in. A recipe that takes one of several things for a part has
+       OnCreate = DansWeapons.assemble, which remembers which on the item
+       (DansWeapons.lua); the reclaim recipes name the usual parts and
+       DansWeapons.dismantle puts the remembered ones in their place. */
+
     /* The game's taped and wired spears in one: the cleaver is the head (its
        condition and edge carry over), the stick is the handle (its condition
        carries over). No skill and nothing to learn, as with the taped spear. */
@@ -11,11 +21,12 @@ module Base
         NeedToBeLearn = false,
         timedAction = CraftWeapon2H,
         xpAward = Maintenance:10,
+        OnCreate = DansWeapons.assemble,
         inputs
         {
             item 1 [Base.MeatCleaver] flags[IsHeadPart;InheritSharpness],
-            item 1 [Base.IceHockeyStick] flags[Prop2;InheritCondition],
-            item 2 [Base.DuctTape],
+            item 1 [Base.IceHockeyStick;Base.FieldHockeyStick;Base.LaCrosseStick] flags[Prop2;InheritCondition],
+            item 2 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
             item 1 [Base.Wire;Base.ElectricWire],
             item 1 tags[base:pliers] mode:keep flags[Prop1;MayDegradeLight],
         }
@@ -46,7 +57,8 @@ module Base
     }
 
     /* The pole is a long handle, or a broom or mop (its head comes off; taken
-       apart or broken it is a long handle from then on). */
+       apart or broken it is a long handle from then on). The blade is any long
+       kitchen knife. */
     craftRecipe MakeBreadKnifeGlaive
     {
         time = 300,
@@ -55,11 +67,12 @@ module Base
         NeedToBeLearn = false,
         timedAction = CraftWeapon2H,
         xpAward = Maintenance:10,
+        OnCreate = DansWeapons.assemble,
         inputs
         {
-            item 1 [Base.BreadKnife] flags[IsHeadPart],
+            item 1 [Base.BreadKnife;Base.KitchenKnife;Base.SteakKnife;Base.KnifeFillet;Base.KnifeSushi] flags[IsHeadPart],
             item 1 [Base.LongHandle;Base.Broom;Base.Mop] flags[Prop2;InheritCondition],
-            item 2 [Base.DuctTape],
+            item 2 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
         }
         outputs
         {
@@ -85,7 +98,8 @@ module Base
         }
     }
 
-    /* The club is a handle or a rolling pin. */
+    /* The club is a handle, a rolling pin, a chair leg or a table leg; the
+       cutlery is any six of forks, spoons and butter knives. */
     craftRecipe MakeCutleryMace
     {
         time = 400,
@@ -96,10 +110,9 @@ module Base
         xpAward = Maintenance:10,
         inputs
         {
-            item 1 [Base.Handle;Base.RollingPin] flags[Prop2;InheritCondition],
-            item 3 [Base.Fork],
-            item 3 [Base.ButterKnife],
-            item 3 [Base.DuctTape],
+            item 1 [Base.Handle;Base.RollingPin;Base.ChairLeg;Base.TableLeg] flags[Prop2;InheritCondition],
+            item 6 [Base.Fork;Base.Spoon;Base.ButterKnife],
+            item 3 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
         }
         outputs
         {
@@ -107,7 +120,8 @@ module Base
         }
     }
 
-    /* No tools, no surface: drop the padlock in and tie a knot. */
+    /* No tools, no surface: drop the weight in and tie a knot. Any pair of
+       socks, and a padlock or anything else small, hard and heavy. */
     craftRecipe MakeLockInASock
     {
         time = 80,
@@ -115,10 +129,11 @@ module Base
         category = Weaponry,
         NeedToBeLearn = false,
         timedAction = CraftWeapon1H,
+        OnCreate = DansWeapons.assemble,
         inputs
         {
-            item 1 [Base.Socks_Long;Base.Socks_Long_White;Base.Socks_Long_Black;Base.Socks_Heavy] flags[IsNotWorn],
-            item 1 [Base.Padlock],
+            item 1 [Base.Socks_Long;Base.Socks_Long_White;Base.Socks_Long_Black;Base.Socks_Heavy;Base.Socks_Ankle;Base.Socks_Ankle_White;Base.Socks_Ankle_Black] flags[IsNotWorn],
+            item 1 [Base.Padlock;Base.CombinationPadlock;Base.PoolBall;Base.Baseball;Base.Doorknob],
         }
         outputs
         {
@@ -126,12 +141,34 @@ module Base
         }
     }
 
+    /* One golf ball is too light: three. */
+    craftRecipe MakeGolfBallsInASock
+    {
+        time = 80,
+        Tags = InHandCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon1H,
+        OnCreate = DansWeapons.assemble,
+        inputs
+        {
+            item 1 [Base.Socks_Long;Base.Socks_Long_White;Base.Socks_Long_Black;Base.Socks_Heavy;Base.Socks_Ankle;Base.Socks_Ankle_White;Base.Socks_Ankle_Black] flags[IsNotWorn],
+            item 3 [Base.GolfBall],
+        }
+        outputs
+        {
+            item 1 Base.LockInASock,
+        }
+    }
+
+    /* The sock and whatever was in it. */
     craftRecipe ReclaimFromLockInASock
     {
         time = 40,
         Tags = InHandCraft,
         category = Assembly,
         timedAction = CraftWeapon1H,
+        OnCreate = DansWeapons.dismantle,
         inputs
         {
             item 1 [Base.LockInASock] flags[Prop2],
@@ -143,7 +180,7 @@ module Base
         }
     }
 
-    /* The sock's wear carries over. */
+    /* The sock's wear carries over, and so does what is in it. */
     craftRecipe MakeSockFlail
     {
         time = 200,
@@ -152,15 +189,332 @@ module Base
         NeedToBeLearn = false,
         timedAction = CraftWeapon1H,
         xpAward = Maintenance:5,
+        OnCreate = DansWeapons.assemble,
         inputs
         {
             item 1 [Base.LockInASock] flags[Prop2;InheritCondition],
             item 1 [Base.SmallHandle],
-            item 1 [Base.DuctTape],
+            item 1 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
         }
         outputs
         {
             item 1 Base.SockFlail,
+        }
+    }
+
+    /* Three newspapers or magazines folded lengthways, doubled over and bound.
+       The papers are named one by one (not by the game's magazine tag, which the
+       skill magazines carry too). */
+    craftRecipe MakeMillwallBrick
+    {
+        time = 150,
+        Tags = InHandCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon1H,
+        xpAward = Maintenance:5,
+        inputs
+        {
+            item 3 [Base.Newspaper;Base.Magazine;Base.Magazine_Art;Base.Magazine_Business;Base.Magazine_Car;Base.Magazine_Childs;Base.Magazine_Cinema;Base.Magazine_Crime;Base.Magazine_Fashion;Base.Magazine_Firearm;Base.Magazine_Gaming;Base.Magazine_Golf;Base.Magazine_Health;Base.Magazine_Hobby;Base.Magazine_Horror;Base.Magazine_Humor;Base.Magazine_Military;Base.Magazine_Music;Base.Magazine_Outdoors;Base.Magazine_Police;Base.Magazine_Popular;Base.Magazine_Rich;Base.Magazine_Science;Base.Magazine_Sports;Base.Magazine_Tech;Base.Magazine_Teens;Base.Newspaper_Recent;Base.Newspaper_New;Base.Newspaper_Dispatch_New;Base.Newspaper_Herald_New;Base.Newspaper_Knews_New;Base.Newspaper_Times_New;Base.Magazine_New;Base.Magazine_Art_New;Base.Magazine_Business_New;Base.Magazine_Car_New;Base.Magazine_Childs_New;Base.Magazine_Cinema_New;Base.Magazine_Crime_New;Base.Magazine_Fashion_New;Base.Magazine_Firearm_New;Base.Magazine_Gaming_New;Base.Magazine_Golf_New;Base.Magazine_Health_New;Base.Magazine_Hobby_New;Base.Magazine_Horror_New;Base.Magazine_Humor_New;Base.Magazine_Military_New;Base.Magazine_Music_New;Base.Magazine_Outdoors_New;Base.Magazine_Police_New;Base.Magazine_Popular_New;Base.Magazine_Rich_New;Base.Magazine_Science_New;Base.Magazine_Sports_New;Base.Magazine_Tech_New;Base.Magazine_Teens_New] flags[Prop2],
+            item 1 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.MillwallBrick,
+        }
+    }
+
+    /* A hole through the head of the club, the spindle through the hole and a
+       knob screwed on each side. The club is a handle, a chair leg or a rolling
+       pin. */
+    craftRecipe MakeDoorknobCudgel
+    {
+        time = 300,
+        Tags = AnySurfaceCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon1H,
+        xpAward = Maintenance:10,
+        OnCreate = DansWeapons.assemble,
+        inputs
+        {
+            item 1 [Base.Handle;Base.ChairLeg;Base.RollingPin] flags[Prop2;InheritCondition],
+            item 2 [Base.Doorknob],
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1;MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 Base.DoorknobCudgel,
+        }
+    }
+
+    craftRecipe ReclaimFromDoorknobCudgel
+    {
+        time = 100,
+        Tags = InHandCraft,
+        category = Assembly,
+        timedAction = CraftWeapon1H,
+        OnCreate = DansWeapons.dismantle,
+        inputs
+        {
+            item 1 [Base.DoorknobCudgel] flags[Prop2],
+            item 1 tags[base:screwdriver] mode:keep flags[Prop1;MayDegradeLight],
+        }
+        outputs
+        {
+            item 2 Base.Doorknob,
+            item 1 Base.Handle,
+        }
+    }
+
+    /* A rubber hose packed with ten nails, screws or nuts and bolts, its ends
+       folded over and bound. */
+    craftRecipe MakeHoseCosh
+    {
+        time = 200,
+        Tags = InHandCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon1H,
+        xpAward = Maintenance:5,
+        OnCreate = DansWeapons.assemble,
+        inputs
+        {
+            item 1 [Base.RubberHose] flags[Prop2],
+            item 10 [Base.Nails;Base.Screws;Base.NutsBolts],
+            item 1 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.HoseCosh,
+        }
+    }
+
+    /* The hose back, and the ten that were in it (DansWeapons.dismantle adds
+       them: the script cannot know which they were). */
+    craftRecipe ReclaimFromHoseCosh
+    {
+        time = 60,
+        Tags = InHandCraft,
+        category = Assembly,
+        timedAction = CraftWeapon1H,
+        OnCreate = DansWeapons.dismantle,
+        inputs
+        {
+            item 1 [Base.HoseCosh] flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.RubberHose,
+        }
+    }
+
+    /* A trophy bound across the end of a long handle or a table leg, its heavy
+       base the striking face. */
+    craftRecipe MakeTrophyMaul
+    {
+        time = 400,
+        Tags = AnySurfaceCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon2H,
+        xpAward = Maintenance:10,
+        OnCreate = DansWeapons.assemble,
+        inputs
+        {
+            item 1 [Base.TrophyGold;Base.TrophySilver;Base.TrophyBronze] mode:destroy,
+            item 1 [Base.LongHandle;Base.TableLeg] flags[Prop2;InheritCondition],
+            item 3 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.TrophyMaul,
+        }
+    }
+
+    craftRecipe ReclaimFromTrophyMaul
+    {
+        time = 60,
+        Tags = InHandCraft,
+        category = Assembly,
+        timedAction = CraftWeapon2H,
+        OnCreate = DansWeapons.dismantle,
+        inputs
+        {
+            item 1 [Base.TrophyMaul] flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.TrophyGold,
+            item 1 Base.LongHandle,
+        }
+    }
+
+    /* The sports sticks. A weight dropped in a lacrosse stick's pocket and tied
+       in: the sock's weights, and the sock's second recipe for golf balls. */
+    craftRecipe MakeLoadedLacrosseStick
+    {
+        time = 150,
+        Tags = InHandCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon2H,
+        xpAward = Maintenance:5,
+        OnCreate = DansWeapons.assemble,
+        inputs
+        {
+            item 1 [Base.LaCrosseStick] flags[Prop2;InheritCondition],
+            item 1 [Base.Padlock;Base.CombinationPadlock;Base.PoolBall;Base.Baseball;Base.Doorknob],
+            item 1 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.LoadedLacrosseStick,
+        }
+    }
+
+    craftRecipe MakeGolfBallLacrosseStick
+    {
+        time = 150,
+        Tags = InHandCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon2H,
+        xpAward = Maintenance:5,
+        OnCreate = DansWeapons.assemble,
+        inputs
+        {
+            item 1 [Base.LaCrosseStick] flags[Prop2;InheritCondition],
+            item 3 [Base.GolfBall],
+            item 1 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.LoadedLacrosseStick,
+        }
+    }
+
+    /* The stick and whatever was in it. */
+    craftRecipe ReclaimFromLoadedLacrosseStick
+    {
+        time = 40,
+        Tags = InHandCraft,
+        category = Assembly,
+        timedAction = CraftWeapon2H,
+        OnCreate = DansWeapons.dismantle,
+        inputs
+        {
+            item 1 [Base.LoadedLacrosseStick] flags[Prop2],
+        }
+        outputs
+        {
+            item 1 Base.Padlock,
+            item 1 Base.LaCrosseStick,
+        }
+    }
+
+    /* Three smashed bottles (or three pieces of broken glass) stuck along the
+       edges of a canoe paddle's blade with glue or tape: nothing softer holds
+       glass. The paddle must be whole; DansWeapons.assemble remembers its
+       wear, and the glass's is the weapon's. Not taken apart: the glass
+       comes off by being used. */
+    craftRecipe MakeGlassEdgedPaddle
+    {
+        time = 300,
+        Tags = AnySurfaceCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon2H,
+        xpAward = Maintenance:10,
+        OnCreate = DansWeapons.assemble,
+        inputs
+        {
+            item 1 [Base.CanoePadel] flags[Prop2;NoBrokenItems],
+            item 3 [Base.SmashedBottle;Base.BrokenGlass],
+            item 2 [Base.Glue;Base.Woodglue;Base.Epoxy;Base.Scotchtape;Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.GlassEdgedPaddle,
+        }
+    }
+
+    /* Three darts round the tip of a pool cue, one binding. */
+    craftRecipe MakeDartCue
+    {
+        time = 150,
+        Tags = InHandCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon2H,
+        xpAward = Maintenance:5,
+        inputs
+        {
+            item 1 [Base.Poolcue] flags[Prop2;InheritCondition],
+            item 3 [Base.Dart],
+            item 1 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.DartCue,
+        }
+    }
+
+    craftRecipe ReclaimFromDartCue
+    {
+        time = 40,
+        Tags = InHandCraft,
+        category = Assembly,
+        timedAction = CraftWeapon2H,
+        OnCreate = DansWeapons.dismantle,
+        inputs
+        {
+            item 1 [Base.DartCue] flags[Prop2],
+        }
+        outputs
+        {
+            item 3 Base.Dart,
+            item 1 Base.Poolcue,
+        }
+    }
+
+    /* Three golf clubs, three bindings. DansWeapons.assemble starts the bundle
+       as worn as its clubs are between them. */
+    craftRecipe MakeBundledIrons
+    {
+        time = 200,
+        Tags = InHandCraft,
+        category = Weaponry,
+        NeedToBeLearn = false,
+        timedAction = CraftWeapon2H,
+        xpAward = Maintenance:5,
+        OnCreate = DansWeapons.assemble,
+        inputs
+        {
+            item 3 [Base.Golfclub] flags[Prop2;NoBrokenItems],
+            item 3 [Base.RubberBand;Base.Earbuds;Base.DentalFloss;Base.Twine;Base.Zipties;Base.Scotchtape;Base.Headphones;Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 Base.BundledIrons,
+        }
+    }
+
+    /* Three clubs back, each as worn as the bundle. */
+    craftRecipe ReclaimFromBundledIrons
+    {
+        time = 60,
+        Tags = InHandCraft,
+        category = Assembly,
+        timedAction = CraftWeapon2H,
+        OnCreate = DansWeapons.dismantle,
+        inputs
+        {
+            item 1 [Base.BundledIrons] flags[Prop2],
+        }
+        outputs
+        {
+            item 3 Base.Golfclub,
         }
     }
 }

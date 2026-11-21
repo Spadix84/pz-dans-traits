@@ -35,6 +35,23 @@ WEAPONS = {
                     ((0.0, 0.14, -0.02), (0.7, 0.45, 0.5), 0.44, (1500, 1000))),
     "SockFlail": ("1handed", "LockInASock", (1, 0, 0),
                   ((0.0, 0.19, -0.03), (0.7, 0.45, 0.5), 0.54, (1500, 1000))),
+    "MillwallBrick": ("1handed", "MillwallBrick", (1, 0, 0.25),
+                      ((0.0, 0.057, 0.0), (0.7, 0.55, 0.45), 0.34, (1500, 1000))),
+    "HoseCosh": ("1handed", "HoseCosh", (1, 0, 0),
+                 ((0.0, 0.14, -0.01), (0.7, 0.5, 0.45), 0.46, (1500, 1000))),
+    "DoorknobCudgel": ("1handed", "DoorknobCudgel", (1, 0, 0.25),
+                       ((0.0, 0.255, 0.0), (0.7, 0.6, 0.4), 0.26, (1500, 1100))),
+    "TrophyMaul": ("2handed", "TrophyMaul", (1, 0, 0),
+                   ((0.01, 0.445, 0.025), (0.7, 0.6, 0.5), 0.32, (1500, 1200))),
+    # the lacrosse head lies across the swing: looked at into its pocket, not edge on
+    "LoadedLacrosseStick": ("2handed", "LoadedLacrosseStick", (0.3, 0, 1),
+                            ((0.0, 0.56, -0.01), (0.7, -0.5, 0.6), 0.32, (1500, 1200))),
+    "GlassEdgedPaddle": ("2handed", "GlassEdgedPaddle", (1, 0, 0),
+                         ((0.0, 0.50, 0.0), (0.7, 0.5, -0.5), 0.42, (1500, 1100))),
+    "DartCue": ("2handed", "DartCue", (1, 0, 0.25),
+                ((0.0, 0.575, 0.0), (0.7, 0.6, 0.5), 0.24, (1500, 1100))),
+    "BundledIrons": ("2handed", "BundledIrons", (1, 0, 0.15),
+                     ((0.0, 0.52, -0.025), (0.7, 0.55, -0.45), 0.26, (1500, 1100))),
 }
 
 

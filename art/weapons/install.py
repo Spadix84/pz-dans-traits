@@ -21,6 +21,14 @@ WEAPONS = [
     ("glaive", "2handed", ["BreadKnifeGlaive"], ["BreadKnifeGlaive"]),
     ("cutlerymace", "1handed", ["CutleryMace"], ["CutleryMace"]),
     ("sock", "1handed", ["LockInASock", "SockFlail"], ["LockInASock"]),
+    ("millwallbrick", "1handed", ["MillwallBrick"], ["MillwallBrick"]),
+    ("doorknobcudgel", "1handed", ["DoorknobCudgel"], ["DoorknobCudgel"]),
+    ("hosecosh", "1handed", ["HoseCosh"], ["HoseCosh"]),
+    ("trophymaul", "2handed", ["TrophyMaul"], ["TrophyMaul"]),
+    ("lacrosse", "2handed", ["LoadedLacrosseStick"], ["LoadedLacrosseStick"]),
+    ("glasspaddle", "2handed", ["GlassEdgedPaddle"], ["GlassEdgedPaddle"]),
+    ("dartcue", "2handed", ["DartCue"], ["DartCue"]),
+    ("bundledirons", "2handed", ["BundledIrons"], ["BundledIrons"]),
 ]
 # the mod's own icon in the mod list: the first weapon's
 MOD_ICON = ("hockeycleaver", "Item_HockeyStickCleaver.png")

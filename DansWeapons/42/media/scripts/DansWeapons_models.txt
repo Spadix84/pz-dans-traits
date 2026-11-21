@@ -90,4 +90,143 @@ module Base
             rotate = 0.0 -86.9102 0.0,
         }
     }
+
+    /* art/weapons/millwallbrick, doorknobcudgel and hosecosh: one-handed and
+       held like the cutlery mace, so its attachments (the rolling pin's hand).
+       The cudgel's knobs and the cosh's droop are along Z, the way the swing
+       goes. */
+    model MillwallBrick
+    {
+        mesh = weapons/1handed/MillwallBrick,
+        texture = weapons/1handed/MillwallBrick,
+        attachment world
+        {
+            offset = 0.0 0.06 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0073 -0.0017 0.0004,
+            rotate = 0.0 -86.9102 0.0,
+        }
+    }
+
+    model DoorknobCudgel
+    {
+        mesh = weapons/1handed/DoorknobCudgel,
+        texture = weapons/1handed/DoorknobCudgel,
+        attachment world
+        {
+            offset = 0.0 0.15 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0073 -0.0017 0.0004,
+            rotate = 0.0 -86.9102 0.0,
+        }
+    }
+
+    model HoseCosh
+    {
+        mesh = weapons/1handed/HoseCosh,
+        texture = weapons/1handed/HoseCosh,
+        attachment world
+        {
+            offset = 0.0 0.14 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0073 -0.0017 0.0004,
+            rotate = 0.0 -86.9102 0.0,
+        }
+    }
+
+    /* art/weapons/trophymaul. The base (the face that hits) is towards -Z, as a
+       blade's edge is, so the hockey stick cleaver's attachments. */
+    model TrophyMaul
+    {
+        mesh = weapons/2handed/TrophyMaul,
+        texture = weapons/2handed/TrophyMaul,
+        attachment world
+        {
+            offset = 0.0 0.23 0.0,
+            rotate = 180.0 -21.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -86.0322 180.0,
+        }
+    }
+
+    /* art/weapons/lacrosse, glasspaddle, dartcue and bundledirons: the sports
+       sticks. All four are built in the same space as the hockey stick cleaver
+       (the weight's pocket, the paddle's leading edge and the clubs' heads
+       towards -Z), so its attachments, which were right in game. The dart cue
+       is the same all the way round. */
+    model LoadedLacrosseStick
+    {
+        mesh = weapons/2handed/LoadedLacrosseStick,
+        texture = weapons/2handed/LoadedLacrosseStick,
+        attachment world
+        {
+            offset = 0.0 0.3 0.0,
+            rotate = 180.0 -21.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -86.0322 180.0,
+        }
+    }
+
+    model GlassEdgedPaddle
+    {
+        mesh = weapons/2handed/GlassEdgedPaddle,
+        texture = weapons/2handed/GlassEdgedPaddle,
+        attachment world
+        {
+            offset = 0.0 0.3 0.0,
+            rotate = 180.0 -21.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -86.0322 180.0,
+        }
+    }
+
+    model DartCue
+    {
+        mesh = weapons/2handed/DartCue,
+        texture = weapons/2handed/DartCue,
+        attachment world
+        {
+            offset = 0.0 0.3 0.0,
+            rotate = 180.0 -21.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -86.0322 180.0,
+        }
+    }
+
+    model BundledIrons
+    {
+        mesh = weapons/2handed/BundledIrons,
+        texture = weapons/2handed/BundledIrons,
+        attachment world
+        {
+            offset = 0.0 0.27 0.0,
+            rotate = 180.0 -21.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -86.0322 180.0,
+        }
+    }
 }

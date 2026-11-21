@@ -6,8 +6,11 @@ out with headless Chrome.
 
 writes, beside this script:
     preview.png   256x256   the Workshop thumbnail (also copied to DansWeapons/42/poster.png)
-    lineup.png    1600x900  the five weapons from the side at one scale, with their numbers
-    recipes.png   1600x900  a card each: what it is made from, where, and what is left of it
+    lineup.png    1600 wide  every weapon from the side at one scale, with its numbers
+    recipes.png   1600 wide  a card each: what it is made from, where, and what is left of it
+
+Both are as tall as the weapons need: a row each in the first, five cards to a row in the
+second.
 
 The numbers come from the mod's item script and the names from its translation, so the
 pictures cannot drift from the game; what goes into each weapon is written out in CARDS
@@ -31,50 +34,126 @@ RENDERS = os.path.join(HERE, "renders")
 CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
 
-ORDER = ["HockeyStickCleaver", "BreadKnifeGlaive", "CutleryMace", "LockInASock", "SockFlail"]
-SKILL = {"base:axe": "Axe", "base:longblade": "Long Blade", "base:smallblunt": "Short Blunt"}
+ORDER = ["HockeyStickCleaver", "BreadKnifeGlaive", "CutleryMace", "LockInASock", "SockFlail",
+         "MillwallBrick", "HoseCosh", "DoorknobCudgel", "TrophyMaul",
+         "LoadedLacrosseStick", "GlassEdgedPaddle", "DartCue", "BundledIrons"]
+COUNT = {5: "five", 9: "nine", 13: "thirteen"}
+SKILL = {"base:axe": "Axe", "base:longblade": "Long Blade", "base:smallblunt": "Short Blunt", "base:blunt": "Long Blunt",
+         "base:spear": "Spear"}
 # what the page says about making each one; `needs` are the item types its Make recipe
 # must name, so a changed recipe fails here instead of leaving the picture wrong
 CARDS = {
     "HockeyStickCleaver": {
         "line": "A hand axe's cut at a hockey stick's reach.",
-        "make": ["Ice hockey stick", "Meat cleaver", "2 duct tape", "Wire or electric wire", "Pliers (kept)"],
+        "make": ["Ice hockey, field hockey or lacrosse stick", "Meat cleaver", "2 bindings", "Wire or electric wire",
+                 "Pliers (kept)"],
         "where": "On any surface",
         "apart": "The cleaver and the stick, each with its own wear",
         "breaks": "The cleaver drops; a broken stick is left in your hands",
-        "needs": ["Base.IceHockeyStick", "Base.MeatCleaver", "Base.DuctTape", "Base.Wire", "base:pliers"],
+        "needs": ["Base.IceHockeyStick", "Base.FieldHockeyStick", "Base.LaCrosseStick", "Base.MeatCleaver",
+                  "Base.DuctTape", "Base.Wire", "base:pliers"],
     },
     "BreadKnifeGlaive": {
         "line": "The knife nobody takes, on the broom nobody takes.",
-        "make": ["Bread knife", "<b>Long handle</b>, broom or mop", "2 duct tape"],
+        "make": ["Bread knife, or any long kitchen knife", "<b>Long handle</b>, broom or mop", "2 bindings"],
         "where": "On any surface",
-        "apart": "The bread knife and a long handle",
+        "apart": "The knife and a long handle",
         "breaks": "The knife drops; a broken long handle is left",
-        "needs": ["Base.BreadKnife", "Base.LongHandle", "Base.Broom", "Base.Mop", "Base.DuctTape"],
+        "needs": ["Base.BreadKnife", "Base.KitchenKnife", "Base.SteakKnife", "Base.KnifeFillet", "Base.KnifeSushi",
+                  "Base.LongHandle", "Base.Broom", "Base.Mop", "Base.DuctTape"],
     },
     "CutleryMace": {
-        "line": "The cutlery drawer, taped round a club. It draws blood.",
-        "make": ["<b>Handle</b> or rolling pin", "3 forks", "3 butter knives", "3 duct tape"],
+        "line": "The cutlery drawer, bound round a club. It draws blood.",
+        "make": ["<b>Handle</b>, rolling pin, chair leg or table leg", "6 forks, spoons or butter knives", "3 bindings"],
         "where": "On any surface",
         "apart": "It stays a mace",
         "breaks": "One fork and one butter knife drop; the handle is done for",
-        "needs": ["Base.Handle", "Base.RollingPin", "Base.Fork", "Base.ButterKnife", "Base.DuctTape"],
+        "needs": ["Base.Handle", "Base.RollingPin", "Base.ChairLeg", "Base.TableLeg", "Base.Fork", "Base.Spoon",
+                  "Base.ButterKnife", "Base.DuctTape"],
     },
     "LockInASock": {
         "line": "Quick, light, and made in a moment with nothing else.",
-        "make": ["A pair of long or heavy socks", "Padlock"],
+        "make": ["Any pair of socks", "A padlock, pool ball, baseball or doorknob, or 3 golf balls"],
         "where": "In your hands, no tools",
-        "apart": "The padlock and the socks",
-        "breaks": "The padlock drops; a rag is left in your hand",
-        "needs": ["Base.Socks_Long", "Base.Socks_Heavy", "Base.Padlock"],
+        "apart": "The socks and whatever was in them",
+        "breaks": "The weight drops; a rag is left in your hand",
+        "needs": ["Base.Socks_Long", "Base.Socks_Heavy", "Base.Socks_Ankle", "Base.Padlock", "Base.CombinationPadlock",
+                  "Base.PoolBall", "Base.Baseball", "Base.Doorknob"],
     },
     "SockFlail": {
         "line": "The same on a handle: more reach, a harder hit.",
-        "make": ["Lock in a Sock", "<b>Small handle</b>", "1 duct tape"],
+        "make": ["A weighted sock, whatever is in it", "<b>Small handle</b>", "1 binding"],
         "where": "In your hands",
         "apart": "It stays a flail",
-        "breaks": "The padlock drops; the small handle is left",
+        "breaks": "The weight drops; the small handle is left",
         "needs": ["Base.LockInASock", "Base.SmallHandle", "Base.DuctTape"],
+    },
+    "MillwallBrick": {
+        "line": "Yesterday's news, folded until it hurts.",
+        "make": ["3 newspapers or magazines", "1 binding"],
+        "where": "In your hands, no tools",
+        "apart": "It stays a brick",
+        "breaks": "It comes apart in your hand; bind it up again with tape",
+        "needs": ["Base.Newspaper", "Base.Magazine", "Base.DuctTape"],
+    },
+    "HoseCosh": {
+        "line": "Short of a nightstick, and it will not snap.",
+        "make": ["Rubber hose", "10 nails, screws or nuts and bolts", "1 binding"],
+        "where": "In your hands, no tools",
+        "apart": "The hose and all ten",
+        "breaks": "Four of the ten spill; tape it up again",
+        "needs": ["Base.RubberHose", "Base.Nails", "Base.Screws", "Base.NutsBolts", "Base.DuctTape"],
+    },
+    "DoorknobCudgel": {
+        "line": "Every door you took apart left you these.",
+        "make": ["<b>Handle</b>, chair leg or rolling pin", "2 doorknobs", "Screwdriver (kept)"],
+        "where": "On any surface",
+        "apart": "Both doorknobs and the wood",
+        "breaks": "Both knobs drop; the handle is done for",
+        "needs": ["Base.Handle", "Base.ChairLeg", "Base.RollingPin", "Base.Doorknob", "base:screwdriver"],
+    },
+    "TrophyMaul": {
+        "line": "First place, base first. Slow, and it knocks them flat.",
+        "make": ["A trophy", "<b>Long handle</b> or table leg", "3 bindings"],
+        "where": "On any surface",
+        "apart": "The trophy and the wood",
+        "breaks": "The trophy drops, none the worse; a broken handle is left",
+        "needs": ["Base.TrophyGold", "Base.TrophySilver", "Base.TrophyBronze", "Base.LongHandle", "Base.TableLeg",
+                  "Base.DuctTape"],
+    },
+    "LoadedLacrosseStick": {
+        "line": "The sock's trick, at the end of a pole.",
+        "make": ["Lacrosse stick", "A padlock, pool ball, baseball or doorknob, or 3 golf balls", "1 binding"],
+        "where": "In your hands, no tools",
+        "apart": "The stick and whatever was in its pocket",
+        "breaks": "The weight drops; a broken long stick is left",
+        "needs": ["Base.LaCrosseStick", "Base.Padlock", "Base.CombinationPadlock", "Base.PoolBall", "Base.Baseball",
+                  "Base.Doorknob", "Base.DuctTape"],
+    },
+    "GlassEdgedPaddle": {
+        "line": "A canoe paddle with teeth. It draws blood.",
+        "make": ["Canoe paddle, not broken", "3 smashed bottles or pieces of broken glass", "2 uses of glue or tape"],
+        "where": "On any surface",
+        "apart": "It stays edged until the glass is gone",
+        "breaks": "The last glass falls off; the paddle is a paddle again, as it was",
+        "needs": ["Base.CanoePadel", "Base.SmashedBottle", "Base.BrokenGlass", "Base.Glue", "Base.Woodglue",
+                  "Base.DuctTape"],
+    },
+    "DartCue": {
+        "line": "Both from the same bar. A spear, and it will fish.",
+        "make": ["Pool cue", "3 darts", "1 binding"],
+        "where": "In your hands, no tools",
+        "apart": "The cue and all three darts",
+        "breaks": "The darts drop; a broken long stick is left",
+        "needs": ["Base.Poolcue", "Base.Dart", "Base.DuctTape"],
+    },
+    "BundledIrons": {
+        "line": "One club is done in a few dozen swings. Three share the knocks.",
+        "make": ["3 golf clubs, none broken", "3 bindings"],
+        "where": "In your hands, no tools",
+        "apart": "Three clubs, each as worn as the bundle",
+        "breaks": "It stays in your hands; bind it up again with tape",
+        "needs": ["Base.Golfclub", "Base.DuctTape"],
     },
 }
 
@@ -100,8 +179,8 @@ b { font-weight: 600; }
 .row .nums b { color: #ffd933; }
 .row img { display: block; filter: drop-shadow(0 5px 6px rgba(0,0,0,.55)); }
 
-.cards { position: absolute; left: 24px; right: 24px; top: 62px; bottom: 40px; display: flex; gap: 14px; }
-.card { flex: 1; background: rgba(28,24,18,.80); border: 1px solid rgba(255,255,255,.08);
+.cards { position: absolute; left: 24px; right: 24px; display: flex; gap: 14px; justify-content: center; }
+.card { flex: 0 0 299px; background: rgba(28,24,18,.80); border: 1px solid rgba(255,255,255,.08);
         border-top: 3px solid #ffd933; padding: 0 16px 14px; display: flex; flex-direction: column; }
 .card .pic { height: 286px; margin: 10px -6px 6px; display: flex; align-items: center; justify-content: center; }
 .card .pic img { max-width: 100%%; max-height: 100%%; filter: drop-shadow(0 5px 6px rgba(0,0,0,.55)); }
@@ -196,27 +275,30 @@ def cropped(name, tmp):
 
 # the pictures -----------------------------------------------------------------------------
 def lineup_page(ws, tmp):
-    """Five rows, every weapon at the same scale; the rows share out the height by how
-    tall each weapon is."""
-    w, h, gap, top, bottom = 1600, 900, 26, 47, 36
+    """A row each, every weapon at the same scale (the longest fills the width); a row is
+    as tall as its weapon, or as its text. Returns the page and its height."""
+    w, gap, top, bottom, least = 1600, 24, 47, 40, 84
     pics = [cropped("side_%s.png" % x["key"], tmp) for x in ws]
-    room = h - top - bottom - gap * len(ws)
-    s = min(room / sum(sz[1] for _, sz in pics), 960.0 / max(sz[0] for _, sz in pics))
+    s = 960.0 / max(sz[0] for _, sz in pics)
+    heights = [max(round(sz[1] * s) + gap, least) for _, sz in pics]
+    h = top + bottom + sum(heights)
     rows = []
-    for x, (url, (pw, ph)) in zip(ws, pics):
+    for x, (url, (pw, ph)), row_h in zip(ws, pics, heights):
         rows.append(
             '<div class="row" style="height:%dpx"><div class="text"><div class="name">%s</div>'
             '<div class="kind">%s, %s</div>'
             '<div class="nums">Damage <b>%s to %s</b> &nbsp; Reach <b>%s</b> &nbsp; Weight <b>%s</b></div></div>'
             '<img src="%s" width="%d" height="%d"></div>' % (
-                round(ph * s) + gap, x["name"], x["skill"], x["hands"], x["lo"], x["hi"], x["reach"], x["weight"],
+                row_h, x["name"], x["skill"], x["hands"], x["lo"], x["hi"], x["reach"], x["weight"],
                 url, round(pw * s), round(ph * s)))
-    body = ('<div class="head"><span>Dan\'s Weapons</span> &nbsp;five to make from what is in the house'
+    count = COUNT.get(len(ws), str(len(ws)))
+    body = ('<div class="head"><span>Dan\'s Weapons</span> &nbsp;%s to make from what is in the house'
             '<small>Project Zomboid, Build 42</small></div><div class="rows">%s</div>'
-            '<div class="foot">All five at the same scale, as they are in the game. <i>No skill, nothing to learn.</i> '
-            'For comparison: a hand axe does 0.7 to 1.5 at reach 1.1, a nightstick 0.6 to 1.1 at 1.2.</div>'
-            % "".join(rows))
-    return page(w, h, body)
+            '<div class="foot">All %s at the same scale, as they are in the game. <i>No skill, nothing to learn.</i> '
+            'For comparison: a hand axe does 0.7 to 1.5 at reach 1.1, a nightstick 0.6 to 1.1 at 1.2, '
+            'a nailed baseball bat 1.0 to 1.5 at 1.28.</div>'
+            % (count, "".join(rows), count))
+    return page(w, h, body), h
 
 
 def recipes_page(ws, tmp):
@@ -230,12 +312,19 @@ def recipes_page(ws, tmp):
             '<h4>Taken apart</h4><p>%s</p><h4>When it breaks</h4><p>%s</p></div>' % (
                 url, x["name"], x["skill"], x["hands"], x["line"],
                 "".join("<li>%s</li>" % m for m in x["make"]), x["where"], x["apart"], x["breaks"]))
+    per, top, row_h, gap, bottom = 5, 62, 812, 14, 58
+    rows = [cards[k:k + per] for k in range(0, len(cards), per)]
+    h = top + len(rows) * row_h + (len(rows) - 1) * gap + bottom
     body = ('<div class="head"><span>Dan\'s Weapons</span> &nbsp;what goes into each'
-            '<small>Weaponry recipes, nothing to learn</small></div><div class="cards">%s</div>'
-            '<div class="foot">The three handle sizes are each a way in: <i>long handle</i>, <i>handle</i>, '
-            '<i>small handle</i>. The stick\'s, pole\'s or handle\'s wear carries over to the weapon, '
-            'and so does the cleaver\'s or the knife\'s.</div>' % "".join(cards))
-    return page(1600, 900, body)
+            '<small>Weaponry recipes, nothing to learn</small></div>%s'
+            '<div class="foot"><i>A binding</i> is duct tape or junk: a rubber band, earbuds, dental floss, twine, '
+            'a zip tie, adhesive tape or a headphone cord. The three handle sizes are each a way in: <i>long handle</i>, '
+            '<i>handle</i>, <i>small handle</i>. The wood\'s wear carries over to the weapon, and so does the cleaver\'s '
+            'or the knife\'s; whatever went in is what comes back out. Glass is stuck on with glue, wood glue, epoxy, '
+            'adhesive tape or duct tape.</div>'
+            % "".join('<div class="cards" style="top:%dpx;height:%dpx">%s</div>' % (top + k * (row_h + gap), row_h, "".join(row))
+                      for k, row in enumerate(rows)))
+    return page(1600, h, body), h
 
 
 def preview_page(tmp):
@@ -254,8 +343,10 @@ def main():
     ws = weapons()
     tmp = tempfile.mkdtemp(prefix="weapons-pics-")
     try:
-        render(lineup_page(ws, tmp), os.path.join(HERE, "lineup.png"), 1600, 900)
-        render(recipes_page(ws, tmp), os.path.join(HERE, "recipes.png"), 1600, 900)
+        html, h = lineup_page(ws, tmp)
+        render(html, os.path.join(HERE, "lineup.png"), 1600, h)
+        html, h = recipes_page(ws, tmp)
+        render(html, os.path.join(HERE, "recipes.png"), 1600, h)
         big = os.path.join(tmp, "preview-512.png")
         render(preview_page(tmp), big, 256, 256, 2)
         img = Image.open(big).convert("RGB").resize((256, 256), Image.LANCZOS)

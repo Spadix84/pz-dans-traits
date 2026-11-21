@@ -164,6 +164,22 @@ class Mesh:
             for k in range(1, n - 1):
                 self.face([pts[0], pts[k], pts[k + 1]], [cuv[0], cuv[k], cuv[k + 1]], out)
 
+    def band(self, ring_a, ring_b, uv_of, outward):
+        """One strip between two rings where loft cannot tell which way it faces: a flat
+        rim (`outward` a vector) or the inside of a cup (`outward` a function of the
+        face's middle). `uv_of` maps a point to its texture coordinates."""
+        n = len(ring_a)
+        for k in range(n):
+            k2 = (k + 1) % n
+            pts = [ring_a[k], ring_a[k2], ring_b[k2], ring_b[k]]
+            self.face(pts, [uv_of(p) for p in pts], outward(centre(pts)) if callable(outward) else outward)
+
+    def fan(self, ring_points, uv_of, outward):
+        """A flat lid over a ring."""
+        for k in range(1, len(ring_points) - 1):
+            pts = [ring_points[0], ring_points[k], ring_points[k + 1]]
+            self.face(pts, [uv_of(p) for p in pts], outward)
+
     def plate(self, points, uvs, outward, thick=0.0012):
         """A thin sheet seen from both sides: the face, and its back `thick` behind it
         (two faces in the same place flicker in a renderer that draws both)."""
