@@ -39,6 +39,7 @@ local LT = {
     SKIN_PER      = 10,     -- ...and this for each one more (a musty one counts twice)
     SKIN_CAP      = 50,
     SKIN_RAMP     = 1,      -- discomfort per minute at most, rising
+    SKIN_PANIC_OFF = 2,     -- no itch at this Panic moodle level or above (the game's own cap, 42.23)
     BLEACH_FUMES  = 0.08,   -- airway irritation per garment bleached indoors
     BLEACH_SKIN   = 15,     -- discomfort per garment bleached, Sensitive Skin
     BLOOD_STRESS  = 0.05,   -- stress per bloody garment washed (0..1)
@@ -147,6 +148,10 @@ local function updateSkinMinute(player, d)
     local n = L.itch(player)
     if n > 0 and not d.lnItch then DanTraits_Notify(player, "UI_DanTraits_SkinItch") end
     d.lnItch = n > 0 or nil
+    -- 42.23 caps discomfort while panic is at its second moodle level or above and
+    -- drains what is there (BodyDamage.UpdateDiscomfort); pushing the floor back up
+    -- every minute would fight that, so the itch waits for the fight to end
+    if n > 0 and DanTraits_MoodleLevel(player, "PANIC") >= LT.SKIN_PANIC_OFF then return end
     if n > 0 then DanTraits_FloorUp(player:getStats(), CharacterStat.DISCOMFORT, L.itchDiscomfort(n), LT.SKIN_RAMP) end
 end
 DanTraits_Every("minute", "SensitiveSkin", updateSkinMinute, 41)

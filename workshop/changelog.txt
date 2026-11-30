@@ -30,6 +30,8 @@
 [list]
 [*][b]Insulin doses on a food's tooltip[/b] were drawn on top of its other lines (cooking, what it counts as). They are part of the same box now.
 [*][b]Medicines that do not mix:[/b] being very drunk with no medicine in you could count as a clash. It needs a medicine now; drink still adds to one.
+[*][b]Ready for game version 42.23.[/b] Checked against the 42.23 pre-release: saved settings, loot, recipes and the new chamber-a-round and unplug options all work with the mod as it is.
+[*][b]Sensitive Skin and panic.[/b] From 42.23 the game lets discomfort fade while you are panicking. The itch no longer fights that: it stops during a fight and comes back after.
 [*][b]The Medication window[/b] listed a single antidepressant as in your body for most of a week for a character without Depression. It is listed for the day it acts.
 [*][b]Nourishment:[/b] switching the sandbox option off and back on later no longer starts you Malnourished.
 [*][b]Smoother tooltips.[/b] The extra lines under an item's tooltip (Vitality's and Dan's Vanilla Fixes') were worked out again on every frame. They are now worked out four times a second.

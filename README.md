@@ -446,7 +446,7 @@ Annoying, never crippling.
 
 #### Sensitive Skin (-2)
 
-- Clothes against the skin (shoes aside) itch when they are damp, musty, have never been washed or were dried with a dryer sheet: discomfort to 20 with one, 10 more with each other (a musty one counts twice), up to 50.
+- Clothes against the skin (shoes aside) itch when they are damp, musty, have never been washed or were dried with a dryer sheet: discomfort to 20 with one, 10 more with each other (a musty one counts twice), up to 50. Not while you are panicking (the second Panic moodle or above): from game version 42.23 a fight pushes discomfort out of mind, and the itch comes back when it is over.
 - The clothes you start in count as washed; anything found does not until it has been through a wash. Its tooltip says so.
 - Needs laundry on.
 

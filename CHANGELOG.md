@@ -81,6 +81,35 @@ version of each entry (`workshop/changelog.txt`); this file has the detail.
 
 ### Fixed
 
+- **Game 42.23.0 (pre-release, 2026-11-30): checked against the new build.** What was read: the
+  blog post, the full patch notes, the changed game Lua (86 files by date) and the jar.
+  `check_api.py` and `check_wraps.py` pass against it (every Java method the mods call, every
+  vanilla function they wrap); every loot list, script callback and item the mods name is still
+  there; none of the 137 boxed items gained a vanilla box; Dan's Climate's Java compiles against
+  the new jar and the three methods it patches kept their signatures. The new unplug option is
+  fridges and freezers only (`IsoObject.canUnplug`), so the slow cooker's generator correction
+  and Climate's draw patch are untouched; a stove still costs 0.09 L/h. The new chamber-a-round
+  action takes its time from `ISReloadWeaponAction.setReloadSpeed`, so Tremor, Steady Hands, the
+  medicine penalties and the strap guard reach it with no change. The Collection picks up the
+  new Eating Well magazine by itself. Not run in game on 42.23 yet.
+  - **Mod storage.** 42.23 gives each mod a folder, `Zomboid/mod_storage/<mod id, lower case>`,
+    and sends `getFileWriter` / `getFileReader` there when a mod calls them (reads fall back to
+    `Zomboid/Lua`). All twelve mod ids pass the new naming rule. What's New, Map Legend's saved
+    legend and the challenge record carry on unchanged: the old file is read until the first
+    save, which lands in the new folder. The calls are left as they are (they work on 42.22 and
+    42.23; the game logs one "use getModStorage()" notice per call site in debug).
+  - **The companion bridge** was the one break: telemetry went to `mod_storage/dantraits` where
+    the companion did not look, and the commands file, once the game had emptied its own copy,
+    hid the one the companion kept appending to. Fixed in the companion (`../pz-companion`,
+    new `exchange.py`): files a mod writes are read from whichever copy is newer, files a mod
+    only reads are written to both places, and commands go to the folder the running game reads.
+    Chronicle's export and the music mod's state file are found the same way.
+- **Sensitive Skin: the itch waits out a panic** (`DanTraits_LaundryTraits.lua`,
+  `updateSkinMinute`; `SKIN_PANIC_OFF = 2`). 42.23 caps discomfort while Panic is at its second
+  moodle level or above and drains what is there (`BodyDamage.UpdateDiscomfort`). The itch
+  raised discomfort to its floor every minute, which would have fought that through every
+  fight. Now it does nothing at that Panic level and resumes after. On 42.22 the same rule
+  applies (the game does not drain there, so what had built stays). test_laundrytraits.
 - **Review 2026-11-19: the work since the last review, read through** (medication for everyone,
   the combinations, First Aid training, Nourishment, the boxes, the Armory, Dan's Security,
   Dan's Storage, Dan's Weapons, the forecast tab). Findings and what is left in
